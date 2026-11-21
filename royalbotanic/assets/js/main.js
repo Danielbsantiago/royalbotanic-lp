@@ -1,0 +1,374 @@
+/* Royal Botanic Jardins — landing page */
+(function () {
+  'use strict';
+  var C = window.RB_CONFIG || {};
+  var T = C.tracking || {}, L = C.leads || {}, W = C.whatsapp || {}, O = C.offer || {}, G = C.legal || {}, LOC = C.location || {}, AV = C.availability || {};
+  // modo de aprovação: leads não saem do navegador e nenhum pixel/GA4/GTM é carregado
+  var TEST = L.mode === 'test';
+  if (TEST) T = { debug: true };
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+
+  /* ---------------- storage seguro ---------------- */
+  function sget(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
+  function sset(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* sem storage */ } }
+
+  /* ---------------- UTM / origem ---------------- */
+  var ATTR_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'utm_id', 'gclid', 'gbraid', 'wbraid', 'fbclid', 'ttclid', 'msclkid'];
+  var attribution = (function () {
+    var q = new URLSearchParams(location.search), now = {}, has = false;
+    ATTR_KEYS.forEach(function (k) { var v = q.get(k); if (v) { now[k] = v.slice(0, 200); has = true; } });
+    var first = sget('rb_first_touch');
+    if (has) {
+      now.landing_at = new Date().toISOString();
+      sset('rb_last_touch', now);
+      if (!first) { sset('rb_first_touch', now); first = now; }
+    }
+    var last = has ? now : (sget('rb_last_touch') || {});
+    return { last: last, first: first || {} };
+  })();
+
+  /* ---------------- tracking ---------------- */
+  window.dataLayer = window.dataLayer || [];
+  function loadScript(src) { var s = document.createElement('script'); s.async = true; s.src = src; document.head.appendChild(s); }
+  if (T.gtmId) {
+    window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
+    loadScript('https://www.googletagmanager.com/gtm.js?id=' + encodeURIComponent(T.gtmId));
+  }
+  if (T.ga4Id) {
+    window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
+    window.gtag('js', new Date());
+    window.gtag('config', T.ga4Id);
+    loadScript('https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(T.ga4Id));
+  }
+  if (T.metaPixelId) {
+    /* snippet oficial do Meta Pixel */
+    !function (f, b, e, v, n, t, s) { if (f.fbq) return; n = f.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments); }; if (!f._fbq) f._fbq = n; n.push = n; n.loaded = !0; n.version = '2.0'; n.queue = []; t = b.createElement(e); t.async = !0; t.src = v; s = b.getElementsByTagName(e)[0]; s.parentNode.insertBefore(t, s); }(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
+    window.fbq('init', T.metaPixelId);
+    window.fbq('track', 'PageView');
+  }
+  /** ga: evento GA4 | meta: evento padrão Meta | params: dados | eventId: deduplicação CAPI */
+  function track(ga, meta, params, eventId) {
+    params = params || {};
+    if (ga) {
+      window.dataLayer.push(Object.assign({ event: ga }, params, eventId ? { event_id: eventId } : {}));
+      if (T.ga4Id && window.gtag) window.gtag('event', ga, params);
+    }
+    if (meta && window.fbq) window.fbq('track', meta, params, eventId ? { eventID: eventId } : undefined);
+    if (T.debug) console.info('[track]', ga, meta, params, eventId || '');
+    window.__rbEvents = window.__rbEvents || []; window.__rbEvents.push({ ga: ga, meta: meta, params: params, id: eventId });
+  }
+  window.rbTrack = track;
+
+  /* ---------------- conteúdo configurável ---------------- */
+  var brl = function (n) { return 'R$ ' + Math.round(n).toLocaleString('pt-BR'); };
+  if (O.referenceLotPrice && O.downPaymentPercent) {
+    var price = O.referenceLotPrice, down = price * O.downPaymentPercent / 100;
+    var set = { price: brl(price), down: brl(down), balance: brl(price - down), pct: O.downPaymentPercent + '%' };
+    $$('[data-money]').forEach(function (el) { el.textContent = set[el.getAttribute('data-money')]; });
+    var bar = $('.offer__bar-in'); if (bar) bar.style.setProperty('--p', O.downPaymentPercent + '%');
+  }
+  if (O.balanceTermsText) $$('.js-balance-terms').forEach(function (el) { el.textContent = O.balanceTermsText; });
+  if (O.validityText) $$('.js-validity').forEach(function (el) { el.textContent = ' ' + O.validityText; });
+  // parcelas: só aparecem quando confirmadas e preenchidas em config.js
+  if (O.installmentFrom > 0) $$('.js-installment').forEach(function (el) {
+    el.innerHTML = 'Opções de pagamento com parcelas a partir de <b class="num">' + brl(O.installmentFrom) + '</b>' +
+      (O.installmentNote ? ', ' + O.installmentNote.replace(/[<>&]/g, '') : '') + '.';
+    el.hidden = false;
+  });
+  // disponibilidade do primeiro condomínio (validar com a corretora)
+  if (AV.showFirstCondoSold === false || !(AV.firstCondoSoldPercent > 0)) {
+    $$('.js-availability').forEach(function (el) { el.hidden = true; });
+  } else {
+    $$('.js-sold-pct').forEach(function (el) { el.textContent = AV.firstCondoSoldPercent; });
+    if (AV.firstCondoName) $$('.js-first-condo').forEach(function (el) { el.textContent = AV.firstCondoName; });
+  }
+  if (G.creci) $$('.js-creci').forEach(function (el) { el.textContent = G.creci; });
+  $$('.js-privacy').forEach(function (a) {
+    if (G.privacyPolicyUrl) { a.href = G.privacyPolicyUrl; a.target = '_blank'; a.rel = 'noopener'; }
+  });
+  if (LOC.address) $$('.js-address').forEach(function (el) { el.textContent = LOC.address; });
+  $$('.js-stand').forEach(function (a) {
+    if (LOC.standUrl) a.href = LOC.standUrl; else a.hidden = true;
+  });
+
+  /* ---------------- WhatsApp ---------------- */
+  function waUrl(msg) {
+    if (!W.number) return null;
+    return 'https://wa.me/' + W.number.replace(/\D/g, '') + '?text=' + encodeURIComponent(msg || W.defaultMessage || '');
+  }
+  function bindWa(root) {
+    $$('.js-whatsapp', root).forEach(function (a) {
+      var u = waUrl();
+      if (!u) { a.hidden = true; return; }
+      a.href = u; a.target = '_blank';
+      a.addEventListener('click', function () {
+        var origin = a.getAttribute('data-wa-origin') || '';
+        track('click_whatsapp', 'Contact', { cta_origin: origin });
+      });
+    });
+  }
+  bindWa(document);
+
+  $$('.js-ext').forEach(function (a) {
+    a.addEventListener('click', function () { track('outbound_click', null, { link_id: a.getAttribute('data-ev') || '', link_url: a.href }); });
+  });
+
+  /* ---------------- telefone ---------------- */
+  function digits(v) { return (v || '').replace(/\D/g, ''); }
+  function maskPhone(v) {
+    var d = digits(v);
+    if (d.length > 11 && d.indexOf('55') === 0) d = d.slice(2);
+    d = d.slice(0, 11);
+    if (d.length <= 2) return d.length ? '(' + d : '';
+    if (d.length <= 6) return '(' + d.slice(0, 2) + ') ' + d.slice(2);
+    if (d.length <= 10) return '(' + d.slice(0, 2) + ') ' + d.slice(2, 6) + '-' + d.slice(6);
+    return '(' + d.slice(0, 2) + ') ' + d.slice(2, 7) + '-' + d.slice(7);
+  }
+  function validPhone(v) {
+    var d = digits(v);
+    if (d.length !== 10 && d.length !== 11) return false;
+    if (+d.slice(0, 2) < 11) return false;
+    if (d.length === 11 && d[2] !== '9') return false;
+    return !/^(\d)\1+$/.test(d.slice(2));
+  }
+  $$('input[name="phone"]').forEach(function (i) {
+    i.addEventListener('input', function () { i.value = maskPhone(i.value); i.removeAttribute('aria-invalid'); });
+  });
+
+  /* ---------------- envio de leads ---------------- */
+  function cookie(n) { var m = document.cookie.match('(?:^|; )' + n + '=([^;]*)'); return m ? decodeURIComponent(m[1]) : ''; }
+  function uid() { return 'rb-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8); }
+
+  function basePayload(extra) {
+    var a = attribution.last, f = attribution.first, p = {
+      source: 'lp-royal-botanic',
+      page_url: location.href.split('#')[0],
+      referrer: document.referrer || '',
+      submitted_at: new Date().toISOString(),
+      user_agent: navigator.userAgent,
+      fbp: cookie('_fbp'), fbc: cookie('_fbc') || (a.fbclid ? 'fb.1.' + Date.now() + '.' + a.fbclid : ''), ga_client: cookie('_ga')
+    };
+    ATTR_KEYS.forEach(function (k) { p[k] = a[k] || ''; });
+    p.first_utm_source = f.utm_source || ''; p.first_utm_medium = f.utm_medium || ''; p.first_utm_campaign = f.utm_campaign || '';
+    return Object.assign(p, extra);
+  }
+
+  function send(payload) {
+    var mode = L.mode;
+    if (mode === 'webhook' && L.webhookUrl) {
+      // 'json': application/json (exige que o destino responda ao preflight CORS).
+      // 'form': x-www-form-urlencoded, requisição "simples" sem preflight (Zapier, Apps Script).
+      var asForm = L.webhookFormat === 'form';
+      var body = asForm ? new URLSearchParams(payload).toString() : JSON.stringify(payload);
+      var type = asForm ? 'application/x-www-form-urlencoded;charset=UTF-8' : 'application/json';
+      return fetch(L.webhookUrl, { method: 'POST', headers: { 'Content-Type': type }, body: body, keepalive: true })
+        .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return 'server'; });
+    }
+    if (mode === 'rdstation' && L.rdstationPublicToken) {
+      var rd = {
+        event_type: 'CONVERSION', event_family: 'CDP',
+        payload: {
+          conversion_identifier: L.rdstationConversionId + (payload.step === 'qualification' ? '-qualificacao' : ''),
+          name: payload.name, mobile_phone: payload.phone_e164, email: payload.email || undefined,
+          traffic_source: payload.utm_source || undefined, traffic_medium: payload.utm_medium || undefined,
+          traffic_campaign: payload.utm_campaign || undefined, traffic_value: payload.utm_term || undefined,
+          cf_lead_id: payload.lead_id, cf_cta_origem: payload.cta_origin, cf_finalidade: payload.finalidade,
+          cf_prazo_compra: payload.prazo, cf_interesse_financiamento: payload.interesse_financiamento,
+          cf_utm_content: payload.utm_content, cf_gclid: payload.gclid, cf_fbclid: payload.fbclid
+        }
+      };
+      return fetch('https://api.rd.services/platform/conversions?api_key=' + encodeURIComponent(L.rdstationPublicToken), {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(rd)
+      }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return 'server'; });
+    }
+    if (mode === 'whatsapp') return Promise.resolve('whatsapp');
+    if (mode === 'test') {
+      // simula a resposta 2xx do destino; nada é enviado a servidor, CRM ou plataformas de anúncio
+      console.info('[lead em modo de teste — não enviado]', payload);
+      return new Promise(function (ok) { setTimeout(function () { ok('server'); }, 450); });
+    }
+    return Promise.reject(new Error('Destino de leads não configurado (config.js > leads).'));
+  }
+
+  function leadWaMessage(p) {
+    var parts = ['Olá! Meu nome é ' + p.name + '. Vim pela página do Royal Botanic Jardins e quero conhecer os lotes disponíveis e as condições de aquisição.'];
+    if (p.interesse_financiamento === 'sim') parts.push('Tenho interesse nas possibilidades de financiamento e FGTS.');
+    return parts.join(' ');
+  }
+
+  var leadState = null; // {lead_id, name, phone...}
+
+  function onSubmit(e) {
+    e.preventDefault();
+    var form = e.currentTarget, msg = $('.form-msg', form), btn = $('button[type="submit"]', form);
+    var name = form.name.value.trim().replace(/\s+/g, ' '), phone = form.phone.value;
+    msg.textContent = ''; msg.classList.remove('is-ok');
+    form.name.removeAttribute('aria-invalid'); form.phone.removeAttribute('aria-invalid');
+    if (name.length < 2) { form.name.setAttribute('aria-invalid', 'true'); msg.textContent = 'Informe seu nome.'; form.name.focus(); return; }
+    if (!validPhone(phone)) { form.phone.setAttribute('aria-invalid', 'true'); msg.textContent = 'Informe um WhatsApp válido com DDD.'; form.phone.focus(); return; }
+    if (form.dataset.busy) return;
+    form.dataset.busy = '1'; btn.disabled = true; var label = btn.textContent; btn.textContent = 'Enviando…';
+
+    var origin = form.dataset.ctaOrigin || form.getAttribute('data-origin');
+    var d = digits(phone);
+    var p = basePayload({
+      step: 'lead', lead_id: uid(), name: name, phone: maskPhone(d), phone_e164: '+55' + d,
+      cta_origin: origin, interesse_financiamento: form.dataset.financing || ''
+    });
+
+    send(p).then(function (via) {
+      leadState = p;
+      sset('rb_lead', { lead_id: p.lead_id, at: p.submitted_at });
+      if (via === 'server') {
+        track('generate_lead', 'Lead', { cta_origin: origin, lead_source: 'lp_royal_botanic' }, p.lead_id);
+      } else {
+        track('click_whatsapp', 'Contact', { cta_origin: origin + '_form' });
+      }
+      if (p.interesse_financiamento === 'sim') track('financing_interest', null, { cta_origin: origin, stage: 'lead' });
+      if (via === 'whatsapp' || L.redirectToWhatsappAfterLead) {
+        var u = waUrl(leadWaMessage(p)); if (u) window.open(u, '_blank', 'noopener');
+      }
+      showQualify(form);
+    }).catch(function (err) {
+      console.error('[lead]', err);
+      msg.innerHTML = 'Não foi possível enviar agora. Tente novamente' + (waUrl() ? ' ou <a href="' + waUrl(leadWaMessage(p)) + '" target="_blank" rel="noopener">fale pelo WhatsApp</a>.' : '.');
+      btn.disabled = false; btn.textContent = label; delete form.dataset.busy;
+    });
+  }
+  $$('.lead-form').forEach(function (f) { f.addEventListener('submit', onSubmit); });
+
+  function showQualify(form) {
+    var box = form.parentNode, tpl = $('#tpl-qualify').content.cloneNode(true);
+    $('.js-first', tpl).textContent = leadState.name.split(' ')[0];
+    if (leadState.interesse_financiamento === 'sim') {
+      var r = $('input[name="interesse_financiamento"][value="sim"]', tpl); if (r) r.checked = true;
+    }
+    form.hidden = true;
+    $$('.form-card__title, .modal__sub', box).forEach(function (el) { el.hidden = true; });
+    box.appendChild(tpl);
+    var q = box.querySelector('.qualify');
+    q.setAttribute('tabindex', '-1'); q.focus({ preventScroll: true });
+    $('.js-qualify-send', q).addEventListener('click', function () { sendQualify(q, false); });
+    $('.js-qualify-skip', q).addEventListener('click', function () { showThanks(q); });
+  }
+
+  function sendQualify(q, skip) {
+    var pick = function (n) { var i = $('input[name="' + n + '"]:checked', q); return i ? i.value : ''; };
+    var data = { finalidade: pick('finalidade'), prazo: pick('prazo'), interesse_financiamento: pick('interesse_financiamento') };
+    if (!data.finalidade && !data.prazo && !data.interesse_financiamento) { showThanks(q); return; }
+    var btn = $('.js-qualify-send', q); btn.disabled = true; btn.textContent = 'Enviando…';
+    var p = Object.assign({}, leadState, data, { step: 'qualification', submitted_at: new Date().toISOString() });
+    send(p).catch(function (err) { console.error('[qualificação]', err); }).then(function () {
+      leadState = p;
+      track('lead_qualification', null, { finalidade: data.finalidade, prazo: data.prazo, interesse_financiamento: data.interesse_financiamento });
+      if (data.interesse_financiamento === 'sim') track('financing_interest', null, { cta_origin: p.cta_origin, stage: 'qualification' });
+      showThanks(q);
+    });
+  }
+
+  function showThanks(q) {
+    var tpl = $('#tpl-thanks').content.cloneNode(true);
+    var wrap = document.createElement('div'); wrap.appendChild(tpl);
+    q.replaceWith(wrap);
+    bindWa(wrap);
+    var a = $('.js-whatsapp', wrap);
+    if (a && leadState) a.href = waUrl(leadWaMessage(leadState));
+  }
+
+  /* ---------------- modal do formulário ---------------- */
+  var modal = $('#modal');
+  function openForm(origin, financing) {
+    var f = $('.lead-form', modal);
+    if (f) { f.dataset.ctaOrigin = origin; if (financing) f.dataset.financing = financing; else delete f.dataset.financing; }
+    if (typeof modal.showModal === 'function') modal.showModal(); else modal.setAttribute('open', '');
+    track('form_open', null, { cta_origin: origin });
+    if (financing === 'sim') track('financing_interest', null, { cta_origin: origin, stage: 'click' });
+    setTimeout(function () { var i = $('input[name="name"]', modal); if (i && !f.hidden) i.focus(); }, 60);
+  }
+  $$('.js-open-form').forEach(function (b) {
+    b.addEventListener('click', function () { openForm(b.getAttribute('data-origin'), b.getAttribute('data-financing')); });
+  });
+  function stopMedia(d) {
+    $$('video', d).forEach(function (v) { try { v.pause(); v.removeAttribute('src'); v.load(); } catch (e) { /* */ } });
+    var vb = $('.vbox', d); if (vb) vb.innerHTML = '';
+  }
+  $$('dialog').forEach(function (d) {
+    d.addEventListener('click', function (e) { if (e.target === d || e.target.hasAttribute('data-close')) { stopMedia(d); d.close(); } });
+    d.addEventListener('close', function () { stopMedia(d); });
+    d.addEventListener('cancel', function () { stopMedia(d); });
+  });
+
+  /* ---------------- filme principal (carrega só no clique) ---------------- */
+  $$('.player').forEach(function (pl) {
+    var btn = $('.js-play', pl);
+    btn.addEventListener('click', function () {
+      var v = document.createElement('video');
+      v.src = pl.getAttribute('data-src'); v.controls = true; v.playsInline = true; v.preload = 'auto';
+      v.poster = $('.player__poster', pl).currentSrc;
+      pl.innerHTML = ''; pl.appendChild(v);
+      var name = pl.getAttribute('data-name'), marks = {}, started = false;
+      v.addEventListener('play', function () {
+        if (!started) { started = true; track('video_play', 'ViewContent', { video_title: name, content_name: name }); }
+      });
+      v.addEventListener('timeupdate', function () {
+        if (!v.duration) return;
+        [25, 50, 75].forEach(function (m) {
+          if (!marks[m] && v.currentTime / v.duration * 100 >= m) { marks[m] = 1; track('video_progress', null, { video_title: name, video_percent: m }); }
+        });
+      });
+      v.addEventListener('ended', function () { track('video_complete', null, { video_title: name }); });
+      var pr = v.play(); if (pr && pr.catch) pr.catch(function () { /* usuário inicia pelos controles */ });
+    });
+  });
+
+  /* ---------------- animação ilustrativa (modal) ---------------- */
+  var vmodal = $('#vmodal');
+  $$('.js-anim').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var box = $('.vbox', vmodal);
+      box.innerHTML = '';
+      var v = document.createElement('video');
+      v.src = b.getAttribute('data-src'); v.controls = true; v.playsInline = true; v.poster = 'assets/img/poster-ia-540.webp';
+      box.appendChild(v);
+      vmodal.showModal();
+      v.addEventListener('play', function () { track('video_play', null, { video_title: 'animacao_terreno_casa' }); }, { once: true });
+      v.addEventListener('ended', function () { track('video_complete', null, { video_title: 'animacao_terreno_casa' }); });
+      var pr = v.play(); if (pr && pr.catch) pr.catch(function () {});
+    });
+  });
+
+  /* ---------------- mapa sob demanda ---------------- */
+  $$('.js-map').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var f = document.createElement('iframe');
+      f.title = 'Mapa de localização do Royal Botanic Jardins';
+      f.referrerPolicy = 'no-referrer-when-downgrade';
+      f.src = 'https://www.google.com/maps?q=' + encodeURIComponent(LOC.mapsQuery || LOC.address || 'Royal Botanic Jardins Brasília') + '&z=14&output=embed';
+      b.replaceWith(f);
+      track('map_open', null, {});
+    });
+  });
+
+  /* ---------------- ViewContent: oferta vista ---------------- */
+  if ('IntersectionObserver' in window) {
+    var offer = $('#condicoes'), seen = false;
+    if (offer) new IntersectionObserver(function (es, ob) {
+      es.forEach(function (e) {
+        if (e.isIntersecting && !seen) { seen = true; ob.disconnect(); track('view_offer', 'ViewContent', { content_name: 'condicoes_aquisicao' }); }
+      });
+    }, { threshold: .35 }).observe(offer);
+
+    // revelação suave
+    var rv = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); rv.unobserve(e.target); } });
+    }, { rootMargin: '0px 0px -8% 0px' });
+    $$('.sec__head, .offer, .step, .fin, .reg > *, .masterplan, .numbers, .avail, .duo, .scene__in, .club__head, .club__img, .player, .loc > *, .faq').forEach(function (el) { el.classList.add('rv'); rv.observe(el); });
+
+    // barra fixa: aparece depois do hero e some sobre o CTA final / rodapé
+    var sticky = $('.sticky'), hero = $('.hero'), fin = $('.final'), past = false, nearEnd = false;
+    var upd = function () { var on = past && !nearEnd; sticky.classList.toggle('is-on', on); sticky.setAttribute('aria-hidden', on ? 'false' : 'true'); $$('[tabindex]', sticky).forEach(function (x) { x.tabIndex = on ? 0 : -1; }); };
+    new IntersectionObserver(function (es) { past = !es[0].isIntersecting; upd(); }).observe(hero);
+    new IntersectionObserver(function (es) { nearEnd = es[0].isIntersecting; upd(); }, { rootMargin: '0px 0px 200px 0px' }).observe(fin);
+  }
+})();
