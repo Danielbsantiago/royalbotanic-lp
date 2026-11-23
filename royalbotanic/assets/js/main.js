@@ -322,6 +322,61 @@
     });
   });
 
+  /* ---------------- carrossel do clube (sem autoplay; arraste nativo por scroll-snap) ---------------- */
+  $$('.js-gal').forEach(function (g) {
+    var track = $('.gal__track', g), slides = $$('.gal__slide', track), prev = $('.gal__nav--prev', g), next = $('.gal__nav--next', g),
+      count = $('.gal__count', g), dotsBox = $('.gal__dots', g), cur = 0, target = 0, settle = 0, anim = 0, ticking = false;
+    var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var dots = slides.map(function (s, i) {
+      var d = document.createElement('button');
+      d.type = 'button'; d.className = 'gal__dot'; d.setAttribute('aria-label', 'Ver imagem ' + (i + 1) + ' de ' + slides.length);
+      d.addEventListener('click', function () { go(i); });
+      dotsBox.appendChild(d);
+      return d;
+    });
+    function paint() {
+      count.textContent = (cur + 1) + ' / ' + slides.length;
+      dots.forEach(function (d, i) { d.setAttribute('aria-current', i === cur ? 'true' : 'false'); });
+      prev.disabled = cur === 0; next.disabled = cur === slides.length - 1;
+    }
+    function go(i) {
+      target = Math.max(0, Math.min(slides.length - 1, i));
+      var to = slides[target].offsetLeft, from = track.scrollLeft, t0 = 0;
+      stopAnim();
+      if (calm || Math.abs(to - from) < 2) { track.scrollLeft = to; return; }
+      // animação própria: o scroll suave nativo com scroll-snap falha em cliques seguidos
+      track.style.scrollSnapType = 'none';
+      var step = function (now) {
+        t0 = t0 || now;
+        var p = Math.min(1, (now - t0) / 520), e = p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+        track.scrollLeft = from + (to - from) * e;
+        if (p < 1) anim = requestAnimationFrame(step); else stopAnim();
+      };
+      anim = requestAnimationFrame(step);
+    }
+    function stopAnim() { if (anim) cancelAnimationFrame(anim); anim = 0; track.style.scrollSnapType = ''; }
+    track.addEventListener('pointerdown', stopAnim, { passive: true });
+    track.addEventListener('scroll', function () {
+      clearTimeout(settle);
+      settle = setTimeout(function () { if (!anim) target = cur; }, 180); // cliques rápidos seguem o destino; o arraste atualiza ao parar
+      if (ticking) return; ticking = true;
+      requestAnimationFrame(function () {
+        ticking = false;
+        var i = Math.round(track.scrollLeft / (track.clientWidth || 1));
+        if (i !== cur) { cur = Math.max(0, Math.min(slides.length - 1, i)); paint(); }
+      });
+    }, { passive: true });
+    track.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight') { e.preventDefault(); go(target + 1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); go(target - 1); }
+    });
+    prev.addEventListener('click', function () { go(target - 1); });
+    next.addEventListener('click', function () { go(target + 1); });
+    window.addEventListener('resize', function () { track.scrollLeft = slides[cur].offsetLeft; });
+    g.classList.add('is-ready');
+    paint();
+  });
+
   /* ---------------- animação ilustrativa (modal) ---------------- */
   var vmodal = $('#vmodal');
   $$('.js-anim').forEach(function (b) {
@@ -363,7 +418,7 @@
     var rv = new IntersectionObserver(function (es) {
       es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); rv.unobserve(e.target); } });
     }, { rootMargin: '0px 0px -8% 0px' });
-    $$('.sec__head, .offer, .step, .fin, .reg > *, .masterplan, .numbers, .avail, .duo, .scene__in, .club__head, .club__img, .player, .loc > *, .faq').forEach(function (el) { el.classList.add('rv'); rv.observe(el); });
+    $$('.sec__head, .offer, .step, .fin, .reg > *, .masterplan, .numbers, .avail, .duo, .scene__in, .club__head, .gal, .player, .loc > *, .faq').forEach(function (el) { el.classList.add('rv'); rv.observe(el); });
 
     // barra fixa: aparece depois do hero e some sobre o CTA final / rodapé
     var sticky = $('.sticky'), hero = $('.hero'), fin = $('.final'), past = false, nearEnd = false;
