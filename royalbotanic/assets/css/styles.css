@@ -186,8 +186,6 @@ p { margin: 0 0 1em; }
 .offer__split { display: grid; grid-template-columns: 1fr; gap: 18px; padding: 18px 0 4px; border-top: 1px solid var(--line); }
 .offer__item--down { padding-bottom: 18px; border-bottom: 1px solid var(--line); }
 .offer__hint { display: block; font-size: .85rem; color: var(--muted); margin-top: 6px; max-width: 26em; line-height: 1.45; }
-.offer__installment { margin: 18px 0 0; padding: 12px 14px; background: rgba(184, 147, 90, .1); border-left: 2px solid var(--gold); font-size: .95rem; color: var(--navy); }
-.offer__installment b { color: var(--gold-ink); }
 .offer .btn { margin-top: 22px; }
 .offer .fine { margin: 14px 0 0; font-size: .74rem; }
 @media (min-width: 560px) {
@@ -234,6 +232,22 @@ p { margin: 0 0 1em; }
 .paths p { margin: 0; color: rgba(255, 255, 255, .86); font-size: .97rem; }
 .btns--fin { margin-top: 32px; }
 @media (min-width: 980px) { .fin { grid-template-columns: 1.1fr 1fr; gap: 72px; align-items: center; } }
+/* financiamento em fundo claro (entre a seção de condições e o filme, ambas azuis) */
+.sec--fin .fin__intro p:last-child { color: var(--muted); }
+.sec--fin .paths li { border-color: var(--line); }
+.sec--fin .paths__k { color: var(--gold-ink); }
+.sec--fin .paths p { color: var(--ink); }
+
+/* destaque: financiamento em até 220 meses (sem preços) */
+.sec__head--light p:not(.eyebrow) { color: rgba(255, 255, 255, .8); }
+.offer__months { margin: 0; }
+.offer__months .offer__value { font-size: clamp(3.4rem, 15vw, 5rem); line-height: .95; margin-top: 6px; }
+.offer__months .offer__value small { font-size: .34em; font-weight: 600; letter-spacing: .02em; margin-left: 4px; color: var(--navy); }
+.offer__lead { margin: 16px 0 0; font-size: 1.02rem; color: var(--ink); max-width: 30em; }
+.offer__ticks { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); }
+.offer__ticks li { color: var(--ink); }
+.offer__installment { margin: 16px 0 0; padding: 12px 14px; background: rgba(184, 147, 90, .1); border-left: 2px solid var(--gold); font-size: 1rem; color: var(--navy); }
+.offer__installment b { color: var(--gold-ink); font-size: 1.15em; }
 
 /* ---------- 5. regularização ---------- */
 .reg { display: grid; gap: 28px; }

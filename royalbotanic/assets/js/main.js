@@ -61,18 +61,12 @@
   window.rbTrack = track;
 
   /* ---------------- conteúdo configurável ---------------- */
-  var brl = function (n) { return 'R$ ' + Math.round(n).toLocaleString('pt-BR'); };
-  if (O.referenceLotPrice && O.downPaymentPercent) {
-    var price = O.referenceLotPrice, down = price * O.downPaymentPercent / 100;
-    var set = { price: brl(price), down: brl(down), balance: brl(price - down), pct: O.downPaymentPercent + '%' };
-    $$('[data-money]').forEach(function (el) { el.textContent = set[el.getAttribute('data-money')]; });
-    var bar = $('.offer__bar-in'); if (bar) bar.style.setProperty('--p', O.downPaymentPercent + '%');
-  }
-  if (O.balanceTermsText) $$('.js-balance-terms').forEach(function (el) { el.textContent = O.balanceTermsText; });
+  // a página não exibe preços (orientação da corretora); só a validade opcional das condições
   if (O.validityText) $$('.js-validity').forEach(function (el) { el.textContent = ' ' + O.validityText; });
-  // parcelas: só aparecem quando confirmadas e preenchidas em config.js
+  // parcela "a partir de", junto dos 220 meses (config.js > offer.installmentFrom; 0 esconde)
   if (O.installmentFrom > 0) $$('.js-installment').forEach(function (el) {
-    el.innerHTML = 'Opções de pagamento com parcelas a partir de <b class="num">' + brl(O.installmentFrom) + '</b>' +
+    var n = O.installmentFrom, v = n % 1000 === 0 ? 'R$ ' + (n / 1000).toLocaleString('pt-BR') + ' mil' : 'R$ ' + Math.round(n).toLocaleString('pt-BR');
+    el.innerHTML = 'Parcelas a partir de <b class="num">' + v + '</b> por mês' +
       (O.installmentNote ? ', ' + O.installmentNote.replace(/[<>&]/g, '') : '') + '.';
     el.hidden = false;
   });
@@ -92,19 +86,23 @@
     if (LOC.standUrl) a.href = LOC.standUrl; else a.hidden = true;
   });
 
-  /* ---------------- WhatsApp ---------------- */
+  /* ---------------- WhatsApp (Jô Corretora) ---------------- */
+  // número único em config.js > whatsapp.number; mensagem por contexto em data-wa-msg
   function waUrl(msg) {
     if (!W.number) return null;
     return 'https://wa.me/' + W.number.replace(/\D/g, '') + '?text=' + encodeURIComponent(msg || W.defaultMessage || '');
   }
+  function waMsg(key) { return (key && W.messages && W.messages[key]) || W.defaultMessage || ''; }
   function bindWa(root) {
     $$('.js-whatsapp', root).forEach(function (a) {
-      var u = waUrl();
+      var u = waUrl(waMsg(a.getAttribute('data-wa-msg')));
       if (!u) { a.hidden = true; return; }
-      a.href = u; a.target = '_blank';
+      a.href = u; a.target = '_blank'; a.rel = 'noopener noreferrer';
       a.addEventListener('click', function () {
         var origin = a.getAttribute('data-wa-origin') || '';
+        // Contact no clique; Lead só é disparado após envio confirmado do formulário
         track('click_whatsapp', 'Contact', { cta_origin: origin });
+        if (a.getAttribute('data-financing') === 'sim') track('financing_interest', null, { cta_origin: origin, stage: 'click' });
       });
     });
   }
@@ -192,8 +190,8 @@
   }
 
   function leadWaMessage(p) {
-    var parts = ['Olá! Meu nome é ' + p.name + '. Vim pela página do Royal Botanic Jardins e quero conhecer os lotes disponíveis e as condições de aquisição.'];
-    if (p.interesse_financiamento === 'sim') parts.push('Tenho interesse nas possibilidades de financiamento e FGTS.');
+    var parts = ['Olá, Jô! Meu nome é ' + p.name + '. Conheci o Royal Botanic pela landing page e gostaria de conhecer os lotes disponíveis.'];
+    if (p.interesse_financiamento === 'sim') parts.push('Também gostaria de saber mais sobre as condições de financiamento dos lotes.');
     return parts.join(' ');
   }
 
@@ -227,12 +225,12 @@
       }
       if (p.interesse_financiamento === 'sim') track('financing_interest', null, { cta_origin: origin, stage: 'lead' });
       if (via === 'whatsapp' || L.redirectToWhatsappAfterLead) {
-        var u = waUrl(leadWaMessage(p)); if (u) window.open(u, '_blank', 'noopener');
+        var u = waUrl(leadWaMessage(p)); if (u) window.open(u, '_blank', 'noopener,noreferrer');
       }
       showQualify(form);
     }).catch(function (err) {
       console.error('[lead]', err);
-      msg.innerHTML = 'Não foi possível enviar agora. Tente novamente' + (waUrl() ? ' ou <a href="' + waUrl(leadWaMessage(p)) + '" target="_blank" rel="noopener">fale pelo WhatsApp</a>.' : '.');
+      msg.innerHTML = 'Não foi possível enviar agora. Tente novamente' + (waUrl() ? ' ou <a href="' + waUrl(leadWaMessage(p)) + '" target="_blank" rel="noopener noreferrer">fale com Jô pelo WhatsApp</a>.' : '.');
       btn.disabled = false; btn.textContent = label; delete form.dataset.busy;
     });
   }
@@ -276,7 +274,9 @@
     if (a && leadState) a.href = waUrl(leadWaMessage(leadState));
   }
 
-  /* ---------------- modal do formulário ---------------- */
+  /* ---------------- modal do formulário ----------------
+   * Os CTAs comerciais agora abrem o WhatsApp de Jô. O formulário continua pronto:
+   * qualquer botão com a classe js-open-form e data-origin volta a abri-lo. */
   var modal = $('#modal');
   function openForm(origin, financing) {
     var f = $('.lead-form', modal);
@@ -377,22 +377,6 @@
     paint();
   });
 
-  /* ---------------- animação ilustrativa (modal) ---------------- */
-  var vmodal = $('#vmodal');
-  $$('.js-anim').forEach(function (b) {
-    b.addEventListener('click', function () {
-      var box = $('.vbox', vmodal);
-      box.innerHTML = '';
-      var v = document.createElement('video');
-      v.src = b.getAttribute('data-src'); v.controls = true; v.playsInline = true; v.poster = 'assets/img/poster-ia-540.webp';
-      box.appendChild(v);
-      vmodal.showModal();
-      v.addEventListener('play', function () { track('video_play', null, { video_title: 'animacao_terreno_casa' }); }, { once: true });
-      v.addEventListener('ended', function () { track('video_complete', null, { video_title: 'animacao_terreno_casa' }); });
-      var pr = v.play(); if (pr && pr.catch) pr.catch(function () {});
-    });
-  });
-
   /* ---------------- mapa sob demanda ---------------- */
   $$('.js-map').forEach(function (b) {
     b.addEventListener('click', function () {
@@ -418,7 +402,7 @@
     var rv = new IntersectionObserver(function (es) {
       es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); rv.unobserve(e.target); } });
     }, { rootMargin: '0px 0px -8% 0px' });
-    $$('.sec__head, .offer, .step, .fin, .reg > *, .masterplan, .numbers, .avail, .duo, .scene__in, .club__head, .gal, .player, .loc > *, .faq').forEach(function (el) { el.classList.add('rv'); rv.observe(el); });
+    $$('.sec__head, .offer, .fin, .reg > *, .masterplan, .numbers, .avail, .duo, .scene__in, .club__head, .gal, .player, .loc > *, .faq').forEach(function (el) { el.classList.add('rv'); rv.observe(el); });
 
     // barra fixa: aparece depois do hero e some sobre o CTA final / rodapé
     var sticky = $('.sticky'), hero = $('.hero'), fin = $('.final'), past = false, nearEnd = false;

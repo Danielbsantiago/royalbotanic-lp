@@ -39,33 +39,39 @@ window.RB_CONFIG = {
     redirectToWhatsappAfterLead: false // true = após cadastro, abre WhatsApp com mensagem pronta
   },
 
-  /* ---------- CONTATO COMERCIAL ----------
-   * Número publicado no site oficial (stand de vendas): (61) 99000-9043.
-   * PENDENTE: confirmar com a corretora se é este o canal que deve receber os leads da campanha.
+  /* ---------- CONTATO COMERCIAL — Jô Corretora ----------
+   * Número oficial informado pela corretora: +55 61 9236-0061.
+   * É o ÚNICO lugar com o telefone: todos os botões comerciais (classe js-whatsapp) usam este número.
+   * messages: mensagem pré-preenchida por contexto; cada botão escolhe a sua com data-wa-msg="chave".
+   * Sem data-wa-msg (ou chave inexistente), usa defaultMessage.
    */
   whatsapp: {
-    number: '5561990009043',
-    defaultMessage: 'Olá! Vim pela página do Royal Botanic Jardins e quero conhecer os lotes disponíveis e as condições de aquisição.'
+    number: '556192360061',
+    defaultMessage: 'Olá, Jô! Conheci o Royal Botanic pela landing page e gostaria de conhecer os lotes disponíveis.',
+    messages: {
+      lotes: 'Olá, Jô! Conheci o Royal Botanic pela landing page e gostaria de conhecer os lotes disponíveis.',
+      condicoes: 'Olá, Jô! Gostaria de saber mais sobre as condições de financiamento dos lotes.',
+      visita: 'Olá, Jô! Gostaria de conhecer melhor o empreendimento e agendar uma visita.',
+      regularizacao: 'Olá, Jô! Gostaria de receber informações sobre a regularização e a documentação dos lotes.'
+    }
   },
 
-  /* ---------- CONDIÇÃO COMERCIAL DE REFERÊNCIA ----------
-   * Exemplo informado pela corretora. Entrada de 10% informada pela corretora.
-   * Condições do saldo (quem financia, prazo, juros, correção, intermediárias) AINDA NÃO CONFIRMADAS.
-   * Quando confirmadas, preencha balanceTermsText com o texto aprovado pelo jurídico.
+  /* ---------- CONDIÇÕES COMERCIAIS ----------
+   * A pedido da corretora, a página NÃO exibe preços, entrada, saldo nem parcelas.
+   * Argumento financeiro: possibilidade de financiamento em até 220 meses (texto fixo no index.html),
+   * sem taxa, parcela, entrada ou correção. Os valores são apresentados por Jô Corretora.
+   * validityText: texto opcional exibido após a nota da seção de condições (ex.: 'Condições válidas até dd/mm/aaaa.').
    */
   offer: {
-    referenceLotPrice: 490000,
-    downPaymentPercent: 10,
-    balanceTermsText: '',   // ex. aprovado: 'Saldo em até XX meses, corrigido por ... (condições sujeitas a análise)'
-    lotSizes: '380 m² a 600 m²',
-    validityText: '',       // ex.: 'Condição válida até dd/mm/aaaa.'
-    /* PARCELAS A PARTIR DE R$ 3.000 — informado pela corretora, AINDA NÃO CONFIRMADO.
-     * Fica OCULTO enquanto installmentFrom = 0. Preencha (ex.: 3000) somente depois de confirmar:
-     * se é prestação mensal, a quais lotes/condomínios se aplica, prazo, entrada e correção.
-     * installmentNote: complemento curto aprovado (ex.: 'conforme o lote e o plano escolhido').
+    /* PARCELAS A PARTIR DE — informado pela corretora (R$ 3 mil/mês), exibido junto dos 220 meses.
+     * ATENÇÃO: na orientação de 25/11 a corretora pediu para não mostrar parcelas em reais;
+     * incluído depois, a pedido do cliente. Use 0 para esconder a frase sem mexer no HTML.
+     * installmentNote: complemento curto exibido após o valor.
      */
-    installmentFrom: 0,
-    installmentNote: ''
+    installmentFrom: 3000,
+    installmentNote: 'conforme o lote e a proposta',
+    lotSizes: '380 m² a 600 m²',
+    validityText: ''
   },
 
   /* ---------- DISPONIBILIDADE (escassez verdadeira) ----------

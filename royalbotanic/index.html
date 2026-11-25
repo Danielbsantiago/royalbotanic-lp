@@ -37,7 +37,7 @@
       <a href="#financiamento">Financiamento</a>
       <a href="#localizacao">Localização</a>
     </nav>
-    <a class="btn btn--gold btn--sm js-whatsapp" data-wa-origin="header" href="#" rel="noopener">
+    <a class="btn btn--gold btn--sm js-whatsapp" data-wa-origin="header" data-wa-msg="lotes" href="#">
       <svg aria-hidden="true" viewBox="0 0 24 24" class="ico"><use href="#i-wa"/></svg><span>Consultar lotes e condições</span>
     </a>
   </div>
@@ -58,10 +58,10 @@
       <h1 id="hero-title">A casa dos seus sonhos começa pelo terreno certo.</h1>
       <p class="lead">Lotes de 380 m² a 600 m² em um complexo de condomínios de alto padrão no Jardim Botânico, cercado de natureza, com clube privativo e portaria 24 horas.</p>
       <div class="hero__action">
-        <p class="hero__offer"><span class="hero__offer-n num" data-money="pct">10%</span><span>de entrada em lote de referência, com possibilidade de financiamento.<sup>*</sup></span></p>
-        <button class="btn btn--gold btn--lg js-open-form" data-origin="hero" type="button">Ver lotes disponíveis</button>
+        <p class="hero__offer"><span class="hero__offer-n num">220</span><span>meses: possibilidade de financiamento para lotes regularizados.<sup>*</sup></span></p>
+        <a class="btn btn--gold btn--lg js-whatsapp" data-wa-origin="hero" data-wa-msg="lotes" href="#">Consultar lotes e condições</a>
       </div>
-      <p class="hero__note"><sup>*</sup>Exemplo de lote de R$ 490 mil. Valores e condições variam conforme o lote.</p>
+      <p class="hero__note"><sup>*</sup>Prazo e condições variam conforme o lote escolhido e a proposta analisada.</p>
     </div>
   </div>
 </section>
@@ -196,7 +196,7 @@
         <ul class="condos" aria-label="Condomínios do complexo">
           <li>Majorelle</li><li>Luxemburgo</li><li>Bellagio</li><li>Villa-Lobos</li><li>Tivoli</li>
         </ul>
-        <button class="btn btn--gold js-open-form" data-origin="disponibilidade" type="button">Ver lotes disponíveis</button>
+        <a class="btn btn--gold js-whatsapp" data-wa-origin="disponibilidade" data-wa-msg="lotes" href="#">Falar com Jô Corretora</a>
       </div>
     </div>
 
@@ -204,118 +204,7 @@
   </div>
 </section>
 
-<!-- ============ 6. OPORTUNIDADE COMERCIAL ============ -->
-<section class="sec sec--navy sec--offer" id="condicoes" aria-labelledby="cond-title">
-  <div class="wrap offer-wrap">
-    <div class="sec__head sec__head--light">
-      <p class="eyebrow eyebrow--gold eyebrow--lg">A oportunidade de realizar o seu sonho</p>
-      <h2 id="cond-title">Realizar seu sonho pode estar mais perto do que você imagina.</h2>
-      <p>Você não precisa ter todo o valor do lote para dar o primeiro passo. Veja como fica um exemplo real de condição de aquisição.</p>
-    </div>
-
-    <div class="offer" aria-describedby="offer-note">
-      <div class="offer__total">
-        <span class="offer__label">Lote de referência</span>
-        <strong class="offer__value num" data-money="price">R$ 490.000</strong>
-      </div>
-      <div class="offer__bar" role="img" aria-label="Composição do exemplo: 10% de entrada e 90% de saldo">
-        <span class="offer__bar-in" style="--p:10%"></span>
-      </div>
-      <div class="offer__legend" aria-hidden="true"><span class="num"><i class="k k--gold"></i>Entrada <span data-money="pct">10%</span></span><span class="num"><i class="k"></i>Saldo 90%</span></div>
-      <div class="offer__split">
-        <div class="offer__item offer__item--down">
-          <span class="offer__label">Entrada de <b class="num" data-money="pct">10%</b></span>
-          <strong class="offer__value offer__value--gold num" data-money="down">R$ 49.000</strong>
-        </div>
-        <div class="offer__item">
-          <span class="offer__label">Saldo</span>
-          <strong class="offer__value num" data-money="balance">R$ 441.000</strong>
-          <span class="offer__hint js-balance-terms">Formas de pagamento apresentadas pelo consultor, conforme o lote escolhido.</span>
-        </div>
-      </div>
-      <p class="offer__installment js-installment" hidden></p>
-      <button class="btn btn--gold btn--block-sm js-open-form" data-origin="condicoes" type="button">Quero conhecer as condições</button>
-      <p class="fine" id="offer-note">Valores e condições de referência. Consulte a equipe comercial sobre disponibilidade e condições vigentes.<span class="js-validity"></span></p>
-    </div>
-  </div>
-</section>
-
-<!-- ============ 7. DO TERRENO À CASA ============ -->
-<section class="sec" id="construcao" aria-labelledby="build-title">
-  <div class="wrap">
-    <div class="sec__head">
-      <p class="eyebrow">Do terreno à sua casa</p>
-      <h2 id="build-title">Planeje cada etapa do seu projeto.</h2>
-      <p>O primeiro passo é escolher o terreno onde a sua história vai acontecer. Depois, com o projeto da casa e as aprovações necessárias, você avalia as opções de financiamento para construir.</p>
-    </div>
-
-    <ol class="steps">
-      <li class="step">
-        <figure class="step__fig">
-          <img loading="lazy" decoding="async" src="assets/img/ilustracao-terreno-480.webp" srcset="assets/img/ilustracao-terreno-480.webp 480w, assets/img/ilustracao-terreno-800.webp 800w" sizes="(min-width: 900px) 520px, 100vw" width="480" height="649" alt="Ilustração de um terreno demarcado, antes da construção">
-          <span class="step__badge num">1</span>
-        </figure>
-        <div class="step__body">
-          <p class="step__n">Etapa 1</p>
-          <h3>A conquista do terreno</h3>
-          <ul class="ticks">
-            <li>Escolha o lote ideal para o seu projeto</li>
-            <li>Consulte as condições de entrada e pagamento</li>
-            <li>Conheça as possibilidades de financiamento</li>
-          </ul>
-        </div>
-      </li>
-      <li class="step">
-        <figure class="step__fig">
-          <img loading="lazy" decoding="async" src="assets/img/ilustracao-casa-480.webp" srcset="assets/img/ilustracao-casa-480.webp 480w, assets/img/ilustracao-casa-800.webp 800w" sizes="(min-width: 900px) 520px, 100vw" width="480" height="649" alt="Ilustração de uma casa construída sobre o mesmo terreno">
-          <span class="step__badge num">2</span>
-        </figure>
-        <div class="step__body">
-          <p class="step__n">Etapa 2</p>
-          <h3>A construção da sua casa</h3>
-          <ul class="ticks">
-            <li>Planejamento do projeto arquitetônico</li>
-            <li>Aprovação do projeto e licenças necessárias</li>
-            <li>Análise das possibilidades de financiamento habitacional</li>
-            <li>Uso do FGTS, quando a operação estiver enquadrada nas regras</li>
-          </ul>
-        </div>
-      </li>
-    </ol>
-
-    <div class="anim">
-      <button class="link-play js-anim" type="button" data-src="assets/video/ilustracao-terreno-casa-540p.mp4">
-        <span class="link-play__ico"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-play"/></svg></span>Ver a animação: do terreno à casa
-      </button>
-      <p class="fine">Ilustrações geradas digitalmente, sem relação com um lote ou projeto específico.</p>
-    </div>
-  </div>
-</section>
-
-<!-- ============ 8. FINANCIAMENTO E FGTS ============ -->
-<section class="sec sec--navy" id="financiamento" aria-labelledby="fin-title">
-  <div class="wrap">
-    <div class="fin">
-      <div class="fin__intro">
-        <p class="eyebrow eyebrow--gold">Financiamento e FGTS</p>
-        <h2 id="fin-title">Conheça as possibilidades para financiar seu projeto.</h2>
-        <p>Existem diferentes modalidades de financiamento para a compra do terreno e para a construção da moradia. Dependendo do enquadramento do comprador, do imóvel e da operação, também pode ser possível usar o FGTS.</p>
-      </div>
-      <ul class="paths">
-        <li><span class="paths__k">Terreno</span><p>Financiamento da aquisição do lote, conforme as condições da operação.</p></li>
-        <li><span class="paths__k">Terreno + construção</span><p>Compra do lote vinculada à construção da casa, em uma única operação.</p></li>
-        <li><span class="paths__k">Construção</span><p>Financiamento da obra em terreno próprio, com possibilidade de uso do FGTS.</p></li>
-      </ul>
-    </div>
-    <div class="btns btns--fin">
-      <button class="btn btn--gold js-open-form" data-origin="financiamento" data-financing="sim" type="button">Quero entender minhas possibilidades</button>
-      <a class="btn btn--navy btn--on-dark js-ext" data-ev="caixa_simulador" href="https://www8.caixa.gov.br/siopiinternet-web/simulaOperacaoInternet.do?method=inicializarCasoUso" target="_blank" rel="noopener">Simulador oficial da CAIXA<svg aria-hidden="true" viewBox="0 0 24 24" class="ico ico--sm"><use href="#i-ext"/></svg></a>
-    </div>
-    <p class="fine fine--light">Crédito e uso do FGTS sujeitos à análise da instituição financeira e às regras vigentes. A CAIXA é citada apenas como referência, sem indicação de parceria.</p>
-  </div>
-</section>
-
-<!-- ============ 9. REGULARIZAÇÃO ============ -->
+<!-- ============ 6. REGULARIZAÇÃO ============ -->
 <section class="sec" id="regularizacao" aria-labelledby="reg-title">
   <div class="wrap reg">
     <figure class="reg__img">
@@ -329,12 +218,61 @@
         <div><dt>Registro do empreendimento</dt><dd>2º Ofício de Registro de Imóveis do Distrito Federal — matrículas 162.526, 178.055, 178.056, 178.057, 178.058 e 178.059.</dd></div>
         <div><dt>Responsável</dt><dd>Tororó Eco Ville Residence Empreendimentos Ltda. — CNPJ 09.286.719/0001-05.</dd></div>
       </dl>
-      <button class="btn btn--gold js-open-form" data-origin="regularizacao" type="button">Solicitar informações do lote</button>
+      <a class="btn btn--gold js-whatsapp" data-wa-origin="regularizacao" data-wa-msg="regularizacao" href="#">Falar com Jô Corretora</a>
     </div>
   </div>
 </section>
 
-<!-- ============ 10. FILME ============ -->
+<!-- ============ 7. CONDIÇÕES DE AQUISIÇÃO (220 MESES) ============ -->
+<section class="sec sec--navy sec--offer" id="condicoes" aria-labelledby="cond-title">
+  <div class="wrap offer-wrap">
+    <div class="sec__head sec__head--light">
+      <p class="eyebrow eyebrow--gold eyebrow--lg">A oportunidade de realizar o seu sonho</p>
+      <h2 id="cond-title">Condições que se adaptam à sua proposta.</h2>
+      <p>Conheça as possibilidades de financiamento e as condições de pagamento para adquirir seu lote no Royal Botanic Jardins.</p>
+      <p>Cada interessado tem uma necessidade diferente. Converse com Jô Corretora e apresente sua proposta para conhecer as possibilidades de pagamento.</p>
+    </div>
+
+    <div class="offer" aria-describedby="offer-note">
+      <p class="offer__months"><span class="offer__label">Possibilidade de financiamento em até</span>
+        <strong class="offer__value offer__value--gold num">220 <small>meses</small></strong></p>
+      <p class="offer__installment js-installment" hidden></p>
+      <p class="offer__lead">Temos condições de pagamento que podem ser estudadas de acordo com o lote escolhido e sua proposta.</p>
+      <ul class="ticks offer__ticks">
+        <li>Lotes regularizados, registrados em cartório</li>
+        <li>Financiamento em longo prazo, conforme o lote</li>
+        <li>Proposta de pagamento analisada individualmente</li>
+      </ul>
+      <a class="btn btn--gold btn--block-sm js-whatsapp" data-wa-origin="condicoes" data-wa-msg="condicoes" data-financing="sim" href="#">Quero conhecer as condições</a>
+      <p class="fine" id="offer-note">Possibilidade comercial informada pela corretora. O prazo pode variar conforme o lote, e as condições estão sujeitas à análise da proposta.<span class="js-validity"></span></p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 8. FINANCIAMENTO E FGTS ============ -->
+<section class="sec sec--fin" id="financiamento" aria-labelledby="fin-title">
+  <div class="wrap">
+    <div class="fin">
+      <div class="fin__intro">
+        <p class="eyebrow">Financiamento e FGTS</p>
+        <h2 id="fin-title">Conheça as possibilidades para adquirir seu lote.</h2>
+        <p>Os lotes regularizados podem ser financiados em condições de longo prazo. Depois de receber o lote, você também pode consultar instituições financeiras, como a Caixa e outros bancos, para conhecer as possibilidades de financiamento habitacional e o eventual uso do FGTS, conforme as regras aplicáveis.</p>
+      </div>
+      <ul class="paths">
+        <li><span class="paths__k">Na aquisição do lote</span><p>Financiamento em longo prazo e condições de pagamento estudadas conforme o lote escolhido e a sua proposta.</p></li>
+        <li><span class="paths__k">Depois de receber o lote</span><p>Você pode procurar a Caixa ou outros bancos para consultar o financiamento habitacional e o eventual uso do FGTS.</p></li>
+        <li><span class="paths__k">Sobre o FGTS</span><p>A Urbaniza não utiliza o FGTS como forma de pagamento dos lotes.</p></li>
+      </ul>
+    </div>
+    <div class="btns btns--fin">
+      <a class="btn btn--gold js-whatsapp" data-wa-origin="financiamento" data-wa-msg="condicoes" data-financing="sim" href="#"><svg aria-hidden="true" viewBox="0 0 24 24" class="ico"><use href="#i-wa"/></svg>Conversar com Jô pelo WhatsApp</a>
+      <a class="btn btn--navy js-ext" data-ev="caixa_simulador" href="https://www8.caixa.gov.br/siopiinternet-web/simulaOperacaoInternet.do?method=inicializarCasoUso" target="_blank" rel="noopener">Simulador oficial da CAIXA<svg aria-hidden="true" viewBox="0 0 24 24" class="ico ico--sm"><use href="#i-ext"/></svg></a>
+    </div>
+    <p class="fine">Financiamento habitacional e uso do FGTS dependem de análise da instituição financeira e das regras aplicáveis. A CAIXA é citada apenas como referência, sem indicação de parceria com a Urbaniza.</p>
+  </div>
+</section>
+
+<!-- ============ 9. FILME ============ -->
 <section class="sec sec--navy sec--tight" id="filme" aria-labelledby="film-title">
   <div class="wrap">
     <div class="sec__head sec__head--light sec__head--center">
@@ -351,7 +289,7 @@
   </div>
 </section>
 
-<!-- ============ 11. LOCALIZAÇÃO ============ -->
+<!-- ============ 10. LOCALIZAÇÃO ============ -->
 <section class="sec" id="localizacao" aria-labelledby="loc-title">
   <div class="wrap loc">
     <div class="loc__copy">
@@ -360,7 +298,7 @@
       <p>O Royal Botanic Jardins fica no Setor Habitacional Tororó, na região do Jardim Botânico, uma das áreas residenciais mais procuradas de Brasília.</p>
       <p class="addr js-address">DF-140, km 06, nº 6.700 — Setor Habitacional Tororó, Jardim Botânico, Brasília/DF</p>
       <div class="btns">
-        <button class="btn btn--gold js-open-form" data-origin="visita" type="button">Agendar uma visita</button>
+        <a class="btn btn--gold js-whatsapp" data-wa-origin="visita" data-wa-msg="visita" href="#">Agendar visita com Jô</a>
         <a class="link-arrow js-stand js-ext" data-ev="como_chegar" href="#" target="_blank" rel="noopener"><svg aria-hidden="true" viewBox="0 0 24 24" class="ico"><use href="#i-pin"/></svg>Como chegar ao stand de vendas</a>
       </div>
     </div>
@@ -374,41 +312,41 @@
   </div>
 </section>
 
-<!-- ============ 12. FAQ ============ -->
+<!-- ============ 11. FAQ ============ -->
 <section class="sec sec--mist" id="faq" aria-labelledby="faq-title">
   <div class="wrap wrap--narrow">
     <div class="sec__head sec__head--center">
       <p class="eyebrow">Perguntas frequentes</p>
-      <h2 id="faq-title">Tire suas dúvidas antes de falar com o consultor.</h2>
+      <h2 id="faq-title">Tire suas dúvidas antes de falar com Jô Corretora.</h2>
     </div>
     <div class="faq">
       <details><summary>Em quais condomínios há lotes disponíveis?</summary>
-        <p>A disponibilidade muda com frequência. O primeiro condomínio está com a maior parte dos lotes vendida, e há oportunidades nos demais condomínios do complexo. O consultor envia a lista atualizada, com metragens e valores.</p></details>
+        <p>A disponibilidade muda com frequência. O primeiro condomínio está com a maior parte dos lotes vendida, e há oportunidades nos demais condomínios do complexo. Jô Corretora envia a lista atualizada, com metragens e condições.</p></details>
       <details><summary>Os lotes são regularizados?</summary>
-        <p>Sim, segundo a equipe de vendas. O empreendimento está registrado no 2º Ofício de Registro de Imóveis do Distrito Federal (matrículas 162.526 e 178.055 a 178.059). O consultor pode enviar a matrícula do lote de seu interesse.</p></details>
+        <p>Sim, conforme informado pela corretora. O empreendimento está registrado no 2º Ofício de Registro de Imóveis do Distrito Federal (matrículas 162.526 e 178.055 a 178.059). Jô Corretora pode enviar a matrícula do lote de seu interesse.</p></details>
       <details><summary>É possível financiar o terreno?</summary>
-        <p>Sim! Os lotes podem ser financiados. Instituição, prazo, taxa e correção dependem do lote e da análise de crédito, e são apresentados pelo consultor.</p></details>
-      <details><summary>Como funciona o exemplo de 10% de entrada?</summary>
-        <p>Em um lote de referência de R$ 490 mil, 10% de entrada correspondem a R$ 49 mil, e o saldo é de R$ 441 mil. A forma de pagamento do saldo é apresentada pelo consultor, conforme as condições vigentes.</p></details>
-      <details><summary>Posso utilizar o FGTS para construir minha casa?</summary>
-        <p>Sim, é possível. Há modalidades de financiamento habitacional para construção de moradia própria que admitem o uso do FGTS, desde que o comprador, o imóvel e a operação estejam enquadrados nas regras.</p></details>
+        <p>Sim. Os lotes regularizados podem ser financiados em longo prazo, com possibilidade de prazo de até 220 meses. O prazo e as condições variam conforme o lote escolhido e a proposta, e são apresentados por Jô Corretora.</p></details>
+      <details><summary>Posso apresentar uma proposta de pagamento?</summary>
+        <p>Sim. Cada interessado tem uma necessidade diferente. Converse com Jô Corretora e apresente sua proposta para conhecer as possibilidades de pagamento. A proposta é analisada de acordo com o lote escolhido.</p></details>
+      <details><summary>Posso utilizar o FGTS?</summary>
+        <p>A Urbaniza não utiliza o FGTS como forma de pagamento dos lotes. Após receber o lote, você poderá consultar a Caixa ou outra instituição financeira sobre as possibilidades de financiamento habitacional e eventual utilização do FGTS, conforme as regras aplicáveis.</p></details>
       <details><summary>Como agendar uma visita?</summary>
-        <p>Pelo formulário ou pelo WhatsApp. O stand de vendas fica no Jardim Botânico, Brasília/DF.</p></details>
+        <p>Pelo WhatsApp, diretamente com Jô Corretora. O stand de vendas fica no Jardim Botânico, Brasília/DF.</p></details>
     </div>
   </div>
 </section>
 
-<!-- ============ 13. CTA FINAL ============ -->
+<!-- ============ 12. CTA FINAL ============ -->
 <section class="final" aria-labelledby="final-title">
   <picture class="final__bg">
     <img loading="lazy" decoding="async" src="assets/img/cta-clube-entardecer-1080.webp" srcset="assets/img/cta-clube-entardecer-640.webp 640w, assets/img/cta-clube-entardecer-1080.webp 1080w" sizes="100vw" width="1080" height="1350" alt="">
   </picture>
   <div class="wrap final__in">
-    <h2 id="final-title">Comece hoje a planejar a sua casa no Royal Botanic.</h2>
-    <p>Conheça os lotes disponíveis nos cinco condomínios, consulte as condições de aquisição e descubra as possibilidades para construir a sua residência.</p>
+    <h2 id="final-title">Seu lote no Royal Botanic começa com uma conversa.</h2>
+    <p>Jô Corretora está à disposição para apresentar os lotes disponíveis nos cinco condomínios e as condições de aquisição. Apresente sua proposta e converse diretamente com ela.</p>
     <div class="btns btns--center">
-      <a class="btn btn--gold btn--lg js-whatsapp" data-wa-origin="cta_final" href="#" rel="noopener"><svg aria-hidden="true" viewBox="0 0 24 24" class="ico"><use href="#i-wa"/></svg>Chamar no WhatsApp</a>
-      <button class="btn btn--navy btn--on-dark btn--lg js-open-form" data-origin="cta_final" type="button">Quero falar com um consultor</button>
+      <a class="btn btn--gold btn--lg js-whatsapp" data-wa-origin="cta_final" data-wa-msg="lotes" href="#"><svg aria-hidden="true" viewBox="0 0 24 24" class="ico"><use href="#i-wa"/></svg>Conversar com Jô pelo WhatsApp</a>
+      <a class="btn btn--navy btn--on-dark btn--lg js-whatsapp" data-wa-origin="cta_final_jo" data-wa-msg="visita" href="#">Falar com Jô Corretora</a>
     </div>
   </div>
 </section>
@@ -422,27 +360,28 @@
         <div><dt>Incorporação</dt><dd>Urbaniza</dd></div>
         <div><dt>Coordenação de vendas</dt><dd>CIA Multiplataforma Imobiliária</dd></div>
         <div><dt>Vendas</dt><dd>Imobiliárias credenciadas</dd></div>
+        <div><dt>Atendimento</dt><dd>Jô Corretora</dd></div>
         <div><dt>Arquitetura</dt><dd>Denise Zuba</dd></div>
         <div><dt>Paisagismo</dt><dd>Escritório Burle Marx</dd></div>
       </dl>
     </div>
     <p class="foot__legal">O empreendimento encontra-se devidamente registrado pelo 2º Ofício de Registro de Imóveis do Distrito Federal, nas matrículas 162.526, 178.055, 178.056, 178.057, 178.058 e 178.059, sob a responsabilidade da Tororó Eco Ville Residence Empreendimentos Ltda. — CNPJ 09.286.719/0001-05 — Endereço: DF-140, km 06, nº 6.700, Setor Habitacional Tororó, Jardim Botânico, CEP 72.595-450, Brasília/DF. As imagens são meramente ilustrativas, prevalecendo o que consta expressamente no memorial descritivo a ser firmado pelo adquirente. A vegetação apresentada é meramente ilustrativa e representa o porte adulto das espécies. Na entrega, a vegetação poderá apresentar diferença de porte, mas estará de acordo com o projeto de paisagismo.</p>
-    <p class="foot__legal">Condições comerciais de referência informadas pela equipe de vendas, sujeitas a alteração e à disponibilidade de lotes. O saldo do exemplo corresponde à diferença entre o valor do lote e a entrada; prazo, correção e custos de aquisição (como ITBI e registro) são informados pelo consultor. Financiamentos e uso do FGTS dependem de análise e aprovação da instituição financeira e do enquadramento nas regras vigentes. CAIXA e FGTS são citados apenas para fins informativos, sem indicação de parceria.</p>
+    <p class="foot__legal">Condições comerciais informadas pela corretora, sujeitas a alteração, à disponibilidade de lotes e à análise da proposta. O financiamento em até 220 meses é uma possibilidade e o prazo pode variar conforme o lote; condições e custos de aquisição (como ITBI e registro) são informados por Jô Corretora. A Urbaniza não utiliza o FGTS como forma de pagamento dos lotes. Financiamento habitacional e eventual uso do FGTS junto a instituições financeiras dependem de análise e aprovação da instituição e das regras aplicáveis. A CAIXA é citada apenas para fins informativos, sem indicação de parceria.</p>
     <p class="foot__row"><span class="js-creci">CIA Multiplataforma Imobiliária | CRECI 33156</span> · <a class="js-privacy" href="#rodape">Política de Privacidade</a></p>
   </div>
 </footer>
 
 <!-- barra fixa no celular -->
 <div class="sticky" aria-hidden="true">
-  <button class="btn btn--gold js-open-form" data-origin="sticky" type="button" tabindex="-1">Consultar lotes e condições</button>
-  <a class="sticky__wa js-whatsapp" data-wa-origin="sticky" href="#" aria-label="Falar no WhatsApp" tabindex="-1"><svg viewBox="0 0 24 24" class="ico"><use href="#i-wa"/></svg></a>
+  <a class="btn btn--gold js-whatsapp" data-wa-origin="sticky" data-wa-msg="lotes" href="#" tabindex="-1">Consultar lotes e condições</a>
+  <a class="sticky__wa js-whatsapp" data-wa-origin="sticky_icone" data-wa-msg="lotes" href="#" aria-label="Conversar com Jô pelo WhatsApp" tabindex="-1"><svg viewBox="0 0 24 24" class="ico"><use href="#i-wa"/></svg></a>
 </div>
 
 <!-- modal do formulário -->
 <dialog class="modal" id="modal" aria-labelledby="modal-title">
   <button class="modal__x" type="button" aria-label="Fechar" data-close>&times;</button>
   <p class="form-card__title" id="modal-title">Receba os lotes disponíveis e as condições</p>
-  <p class="modal__sub">Um consultor envia a disponibilidade atualizada e as condições pelo WhatsApp.</p>
+  <p class="modal__sub">Jô Corretora envia a disponibilidade atualizada e as condições pelo WhatsApp.</p>
   <form class="lead-form" data-origin="modal" novalidate>
     <label class="field"><span>Nome</span>
       <input name="name" type="text" autocomplete="name" required minlength="2" placeholder="Seu nome">
@@ -452,21 +391,15 @@
     </label>
     <button class="btn btn--gold btn--block" type="submit">Consultar lotes e condições</button>
     <p class="form-msg" role="alert" aria-live="polite"></p>
-    <p class="consent">Ao enviar, você concorda em ser contatado por um consultor e com a <a class="js-privacy" href="#rodape">Política de Privacidade</a>.</p>
+    <p class="consent">Ao enviar, você concorda em ser contatado por Jô Corretora e com a <a class="js-privacy" href="#rodape">Política de Privacidade</a>.</p>
   </form>
-</dialog>
-
-<!-- modal de vídeo (animação) -->
-<dialog class="modal modal--video" id="vmodal" aria-label="Animação ilustrativa">
-  <button class="modal__x" type="button" aria-label="Fechar" data-close>&times;</button>
-  <div class="vbox"></div>
 </dialog>
 
 <!-- template da etapa de qualificação (após cadastro bem-sucedido) -->
 <template id="tpl-qualify">
   <div class="qualify">
     <p class="qualify__ok">Cadastro recebido. Obrigado, <span class="js-first"></span>!</p>
-    <p class="qualify__sub">Três perguntas rápidas para o consultor preparar o atendimento (opcional):</p>
+    <p class="qualify__sub">Três perguntas rápidas para Jô Corretora preparar o atendimento (opcional):</p>
     <fieldset><legend>O que você pretende fazer com o terreno?</legend>
       <label><input type="radio" name="finalidade" value="construir_residencia"><span>Construir minha residência</span></label>
       <label><input type="radio" name="finalidade" value="investir"><span>Comprar para investir</span></label>
@@ -478,7 +411,7 @@
       <label><input type="radio" name="prazo" value="3_a_6_meses"><span>Entre três e seis meses</span></label>
       <label><input type="radio" name="prazo" value="pesquisando"><span>Estou pesquisando</span></label>
     </fieldset>
-    <fieldset><legend>Quer conhecer as possibilidades de financiamento e FGTS?</legend>
+    <fieldset><legend>Quer conhecer as possibilidades de financiamento?</legend>
       <label><input type="radio" name="interesse_financiamento" value="sim"><span>Sim, quero</span></label>
       <label><input type="radio" name="interesse_financiamento" value="nao"><span>Agora não</span></label>
     </fieldset>
@@ -489,8 +422,8 @@
 <template id="tpl-thanks">
   <div class="thanks">
     <p class="qualify__ok">Tudo certo!</p>
-    <p>Um consultor vai falar com você pelo WhatsApp informado. Se preferir, adiante a conversa agora:</p>
-    <a class="btn btn--gold btn--block js-whatsapp" data-wa-origin="pos_cadastro" href="#" rel="noopener"><svg aria-hidden="true" viewBox="0 0 24 24" class="ico"><use href="#i-wa"/></svg>Falar no WhatsApp</a>
+    <p>Jô Corretora vai falar com você pelo WhatsApp informado. Se preferir, adiante a conversa agora:</p>
+    <a class="btn btn--gold btn--block js-whatsapp" data-wa-origin="pos_cadastro" href="#"><svg aria-hidden="true" viewBox="0 0 24 24" class="ico"><use href="#i-wa"/></svg>Conversar com Jô pelo WhatsApp</a>
   </div>
 </template>
 
