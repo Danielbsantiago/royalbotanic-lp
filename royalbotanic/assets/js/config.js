@@ -52,7 +52,7 @@ window.RB_CONFIG = {
       lotes: 'Olá, Jô! Conheci o Royal Botanic pela landing page e gostaria de conhecer os lotes disponíveis.',
       condicoes: 'Olá, Jô! Gostaria de saber mais sobre as condições de financiamento dos lotes.',
       visita: 'Olá, Jô! Gostaria de conhecer melhor o empreendimento e agendar uma visita.',
-      regularizacao: 'Olá, Jô! Gostaria de receber informações sobre a regularização e a documentação dos lotes.'
+      regularizacao: 'Olá, Jô! Gostaria de receber mais informações sobre o empreendimento Royal Botanic.'
     }
   },
 
