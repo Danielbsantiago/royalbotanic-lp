@@ -75,8 +75,7 @@ window.RB_CONFIG = {
   },
 
   /* ---------- DISPONIBILIDADE (escassez verdadeira) ----------
-   * Atualização da corretora (dez/2026): 1º condomínio 100% comercializado; 2º condomínio com a maior parte vendida.
-   * PENDENTE: percentual do 2º condomínio sem confirmação; o texto não usa número (detalhes no README).
+   * Atualização da corretora (dez/2026): 1º condomínio 100% comercializado; 2º condomínio 90% vendido (confirmado).
    * Os textos ficam no index.html (seção #empreendimento e FAQ).
    * PENDENTE: validar o percentual e a disponibilidade atualizada antes de publicar e a cada atualização.
    * showFirstCondoSold = false esconde o bloco inteiro.
