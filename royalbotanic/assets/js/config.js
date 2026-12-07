@@ -75,14 +75,14 @@ window.RB_CONFIG = {
   },
 
   /* ---------- DISPONIBILIDADE (escassez verdadeira) ----------
-   * Informado pela corretora: primeiro condomínio com aproximadamente 90% dos lotes vendidos.
+   * Atualização da corretora (dez/2026): 1º condomínio 100% comercializado; 2º condomínio com a maior parte vendida.
+   * PENDENTE: percentual do 2º condomínio sem confirmação; o texto não usa número (detalhes no README).
+   * Os textos ficam no index.html (seção #empreendimento e FAQ).
    * PENDENTE: validar o percentual e a disponibilidade atualizada antes de publicar e a cada atualização.
-   * firstCondoName: nome do primeiro condomínio, se a corretora confirmar qual é (ex.: 'Royal Majorelle').
    * showFirstCondoSold = false esconde o bloco inteiro.
    */
   availability: {
     showFirstCondoSold: true,
-    firstCondoSoldPercent: 90,
     firstCondoName: ''
   },
 
@@ -103,8 +103,11 @@ window.RB_CONFIG = {
    * PENDENTE: confirmar se o pino deve apontar para o stand ou para a portaria do complexo.
    */
   location: {
-    address: 'DF-140, km 06, nº 6.700 — Setor Habitacional Tororó, Jardim Botânico, Brasília/DF — CEP 72.595-450',
-    mapsQuery: 'DF-140 km 6 6700 Setor Habitacional Tororó Jardim Botânico Brasília DF 72595-450',
-    standUrl: 'https://maps.app.goo.gl/DpWxbDvzUaBNczR38'
+    address: 'Avenida Oeste — Setor Habitacional Tororó, Jardim Botânico, Brasília/DF — CEP 72.595-450.',
+    // O Google não encontra o empreendimento pelo texto do endereço (cai no ponto genérico 'SH Tororó').
+    // Mapa e rotas usam as coordenadas do local oficial 'Royal Botanic Jardins' no Google Maps
+    // (o mesmo do link do stand no site oficial: https://maps.app.goo.gl/DpWxbDvzUaBNczR38).
+    mapsQuery: '-15.9614028,-47.8370246',
+    standUrl: 'https://www.google.com/maps/dir/?api=1&destination=-15.9614028%2C-47.8370246'
   }
 };

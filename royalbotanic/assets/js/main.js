@@ -71,12 +71,7 @@
     el.hidden = false;
   });
   // disponibilidade do primeiro condomínio (validar com a corretora)
-  if (AV.showFirstCondoSold === false || !(AV.firstCondoSoldPercent > 0)) {
-    $$('.js-availability').forEach(function (el) { el.hidden = true; });
-  } else {
-    $$('.js-sold-pct').forEach(function (el) { el.textContent = AV.firstCondoSoldPercent; });
-    if (AV.firstCondoName) $$('.js-first-condo').forEach(function (el) { el.textContent = AV.firstCondoName; });
-  }
+  if (AV.showFirstCondoSold === false) $$('.js-availability').forEach(function (el) { el.hidden = true; });
   if (G.creci) $$('.js-creci').forEach(function (el) { el.textContent = G.creci; });
   $$('.js-privacy').forEach(function (a) {
     if (G.privacyPolicyUrl) { a.href = G.privacyPolicyUrl; a.target = '_blank'; a.rel = 'noopener'; }
@@ -383,7 +378,7 @@
       var f = document.createElement('iframe');
       f.title = 'Mapa de localização do Royal Botanic Jardins';
       f.referrerPolicy = 'no-referrer-when-downgrade';
-      f.src = 'https://www.google.com/maps?q=' + encodeURIComponent(LOC.mapsQuery || LOC.address || 'Royal Botanic Jardins Brasília') + '&z=14&output=embed';
+      f.src = 'https://www.google.com/maps?q=' + encodeURIComponent(LOC.mapsQuery || LOC.address || 'Royal Botanic Jardins Brasília') + '&z=15&output=embed';
       b.replaceWith(f);
       track('map_open', null, {});
     });
