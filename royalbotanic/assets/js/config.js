@@ -23,6 +23,10 @@ window.RB_CONFIG = {
     metaPixelId: '1022701763691559',
     pixelInTest: true, // true = mantém só o Meta Pixel no pacote de aprovação (build_deploy.py --pixel)
     pixelDomains: ['atendfluxia.com.br'], // o Pixel só carrega nesses domínios (localhost/testes locais ficam fora)
+    // API de Conversões: cada evento do Pixel também vai ao servidor, com o MESMO event_id (deduplicação).
+    // O token fica só no servidor (Railway, serviço painel-atendflux). Vazio = sem CAPI.
+    capiEndpoint: 'https://painel.atendfluxia.com.br/meta-capi/evento',
+    capiHashedPhone: false, // true = no Lead, envia o telefone em SHA-256 (exige consentimento/política de privacidade)
     debug: false        // true = imprime cada evento no console
   },
 

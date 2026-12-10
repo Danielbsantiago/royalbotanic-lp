@@ -7,7 +7,7 @@
   // O Meta Pixel só fica ativo se o pacote foi gerado com --pixel (tracking.pixelInTest);
   // mesmo assim, o evento Lead nunca é enviado à Meta em modo de teste (envio simulado).
   var TEST = L.mode === 'test';
-  if (TEST) T = { debug: true, metaPixelId: T.pixelInTest ? T.metaPixelId : '', pixelDomains: T.pixelDomains };
+  if (TEST) T = { debug: true, metaPixelId: T.pixelInTest ? T.metaPixelId : '', pixelDomains: T.pixelDomains, capiEndpoint: T.pixelInTest ? T.capiEndpoint : '' };
   // Pixel restrito aos domínios de publicação: testes em localhost não enviam eventos à Meta
   var host = location.hostname;
   if (T.metaPixelId && T.pixelDomains && T.pixelDomains.length && !T.pixelDomains.some(function (d) { return host === d || host.slice(-d.length - 1) === '.' + d; })) {
@@ -55,17 +55,62 @@
     /* snippet oficial do Meta Pixel */
     !function (f, b, e, v, n, t, s) { if (f.fbq) return; n = f.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments); }; if (!f._fbq) f._fbq = n; n.push = n; n.loaded = !0; n.version = '2.0'; n.queue = []; t = b.createElement(e); t.async = !0; t.src = v; s = b.getElementsByTagName(e)[0]; s.parentNode.insertBefore(t, s); }(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
     window.fbq('init', T.metaPixelId);
-    window.fbq('track', 'PageView');
+    var pvId = uid();
+    window.fbq('track', 'PageView', {}, { eventID: pvId });
+    capi('PageView', {}, pvId);
   }
-  /** ga: evento GA4 | meta: evento padrão Meta | params: dados | eventId: deduplicação CAPI */
-  function track(ga, meta, params, eventId) {
+  /* ---------------- API de Conversões (servidor) ----------------
+   * Mesmo event_name + event_id do Pixel: a Meta conta uma vez só. Disparo sem espera (keepalive) e
+   * text/plain (sem preflight CORS); se o servidor ou a Meta caírem, a página segue igual. */
+  function capi(name, params, eventId, extra) {
+    if (!T.capiEndpoint || !T.metaPixelId || !window.fetch) return;
+    var cd = {};
+    ['cta_origin', 'content_name', 'content_category', 'lead_source'].forEach(function (k) {
+      if (params && typeof params[k] === 'string' && params[k]) cd[k] = params[k].slice(0, 100);
+    });
+    var go = function () {
+      var b = {
+        event_name: name, event_id: eventId, pixel_id: String(T.metaPixelId),
+        event_time: Math.floor(Date.now() / 1000), event_source_url: location.href.split('#')[0].slice(0, 1000),
+        fbp: cookie('_fbp'), fbc: fbcValue(), custom_data: cd
+      };
+      if (extra && extra.ph) b.ph = extra.ph;
+      try {
+        fetch(T.capiEndpoint, { method: 'POST', mode: 'cors', credentials: 'omit', keepalive: true,
+          headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: JSON.stringify(b) })
+          .catch(function () { /* a página não depende da CAPI */ });
+      } catch (e) { /* idem */ }
+    };
+    // o _fbp é criado pelo fbevents.js (assíncrono): espera até 2,5 s por ele, só no primeiro evento
+    if (cookie('_fbp') || capi.waited) go();
+    else { var t0 = Date.now(), iv = setInterval(function () { if (cookie('_fbp') || Date.now() - t0 > 2500) { clearInterval(iv); capi.waited = true; go(); } }, 250); }
+  }
+  function fbcValue() {
+    var c = cookie('_fbc'); if (c) return c;
+    var id = attribution.last.fbclid; return id ? 'fb.1.' + (attribution.last.landing_at ? Date.parse(attribution.last.landing_at) : Date.now()) + '.' + id : '';
+  }
+  // telefone em SHA-256 (padrão Meta: só dígitos, com código do país), só se capiHashedPhone = true
+  function hashPhone(d) {
+    if (!T.capiHashedPhone || !window.crypto || !crypto.subtle || !window.TextEncoder) return Promise.resolve('');
+    d = String(d || '').replace(/\D/g, ''); if (d.length === 10 || d.length === 11) d = '55' + d;
+    return crypto.subtle.digest('SHA-256', new TextEncoder().encode(d)).then(function (h) {
+      return Array.prototype.map.call(new Uint8Array(h), function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
+    }).catch(function () { return ''; });
+  }
+
+  /** ga: evento GA4 | meta: evento padrão Meta | params: dados | eventId: deduplicação Pixel x CAPI */
+  function track(ga, meta, params, eventId, extra) {
     params = params || {};
     if (ga) {
       window.dataLayer.push(Object.assign({ event: ga }, params, eventId ? { event_id: eventId } : {}));
       if (T.ga4Id && window.gtag) window.gtag('event', ga, params);
     }
     if (meta === 'Lead' && TEST) meta = null; // nunca enviar Lead fictício à Meta
-    if (meta && window.fbq && T.metaPixelId) window.fbq('track', meta, params, eventId ? { eventID: eventId } : undefined);
+    if (meta && window.fbq && T.metaPixelId) {
+      eventId = eventId || uid();
+      window.fbq('track', meta, params, { eventID: eventId });
+      capi(meta, params, eventId, extra);
+    }
     if (T.debug) console.info('[track]', ga, meta, params, eventId || '');
     window.__rbEvents = window.__rbEvents || []; window.__rbEvents.push({ ga: ga, meta: meta, params: params, id: eventId });
   }
@@ -230,7 +275,9 @@
       leadState = p;
       sset('rb_lead', { lead_id: p.lead_id, at: p.submitted_at });
       if (via === 'server') {
-        track('generate_lead', 'Lead', { cta_origin: origin, lead_source: 'lp_royal_botanic' }, p.lead_id);
+        hashPhone(d).then(function (ph) {
+          track('generate_lead', 'Lead', { cta_origin: origin, lead_source: 'lp_royal_botanic' }, p.lead_id, ph ? { ph: ph } : null);
+        });
       } else {
         track('click_whatsapp', 'Contact', { cta_origin: origin + '_form' });
       }
