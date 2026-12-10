@@ -1,4 +1,4 @@
-/* PACOTE DE APROVAÇÃO: leads em modo de teste e rastreamento desligado (gerado por build_deploy.py) */
+/* PACOTE DE APROVAÇÃO: leads em modo de teste; só o Meta Pixel ativo, sem Lead (gerado por build_deploy.py --pixel) */
 /*
  * CONFIGURAÇÃO DA LANDING PAGE — Royal Botanic Jardins
  * --------------------------------------------------------------
@@ -13,11 +13,16 @@ window.RB_CONFIG = {
    * deve usar as mesmas contas):
    *   GTM-KSKGZFXX | GA4 G-V8M8NL7HQT | Meta Pixel 1498845510831793 | Google Ads AW-16769577926
    * Se usar GTM, deixe ga4Id/metaPixelId vazios e configure as tags no GTM ouvindo o dataLayer.
+   *
+   * Meta Pixel desta LP (10/12/2026): conjunto de dados "Jô corretora", Business Manager InvestLand,
+   * conta de anúncios 203596349714961. Eventos: PageView, ViewContent, Contact e Lead (ver main.js).
    */
   tracking: {
     gtmId: '',          // ex.: 'GTM-XXXXXXX'
     ga4Id: '',          // ex.: 'G-XXXXXXXXXX'
-    metaPixelId: '',    // ex.: '123456789012345'
+    metaPixelId: '1022701763691559',
+    pixelInTest: true, // true = mantém só o Meta Pixel no pacote de aprovação (build_deploy.py --pixel)
+    pixelDomains: ['atendfluxia.com.br'], // o Pixel só carrega nesses domínios (localhost/testes locais ficam fora)
     debug: false        // true = imprime cada evento no console
   },
 

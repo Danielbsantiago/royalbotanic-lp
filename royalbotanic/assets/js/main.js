@@ -3,9 +3,17 @@
   'use strict';
   var C = window.RB_CONFIG || {};
   var T = C.tracking || {}, L = C.leads || {}, W = C.whatsapp || {}, O = C.offer || {}, G = C.legal || {}, LOC = C.location || {}, AV = C.availability || {};
-  // modo de aprovação: leads não saem do navegador e nenhum pixel/GA4/GTM é carregado
+  // modo de aprovação: leads não saem do navegador e GA4/GTM não são carregados.
+  // O Meta Pixel só fica ativo se o pacote foi gerado com --pixel (tracking.pixelInTest);
+  // mesmo assim, o evento Lead nunca é enviado à Meta em modo de teste (envio simulado).
   var TEST = L.mode === 'test';
-  if (TEST) T = { debug: true };
+  if (TEST) T = { debug: true, metaPixelId: T.pixelInTest ? T.metaPixelId : '', pixelDomains: T.pixelDomains };
+  // Pixel restrito aos domínios de publicação: testes em localhost não enviam eventos à Meta
+  var host = location.hostname;
+  if (T.metaPixelId && T.pixelDomains && T.pixelDomains.length && !T.pixelDomains.some(function (d) { return host === d || host.slice(-d.length - 1) === '.' + d; })) {
+    if (T.debug || window.__fbqCalls) console.info('[pixel] desativado neste domínio:', host);
+    T = Object.assign({}, T, { metaPixelId: '' });
+  }
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
@@ -41,7 +49,9 @@
     window.gtag('config', T.ga4Id);
     loadScript('https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(T.ga4Id));
   }
-  if (T.metaPixelId) {
+  // Meta Pixel: inicializado uma única vez por carregamento (a LP é HTML estático, sem rotas SPA)
+  if (T.metaPixelId && !window.__rbPixelInit) {
+    window.__rbPixelInit = true;
     /* snippet oficial do Meta Pixel */
     !function (f, b, e, v, n, t, s) { if (f.fbq) return; n = f.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments); }; if (!f._fbq) f._fbq = n; n.push = n; n.loaded = !0; n.version = '2.0'; n.queue = []; t = b.createElement(e); t.async = !0; t.src = v; s = b.getElementsByTagName(e)[0]; s.parentNode.insertBefore(t, s); }(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
     window.fbq('init', T.metaPixelId);
@@ -54,7 +64,8 @@
       window.dataLayer.push(Object.assign({ event: ga }, params, eventId ? { event_id: eventId } : {}));
       if (T.ga4Id && window.gtag) window.gtag('event', ga, params);
     }
-    if (meta && window.fbq) window.fbq('track', meta, params, eventId ? { eventID: eventId } : undefined);
+    if (meta === 'Lead' && TEST) meta = null; // nunca enviar Lead fictício à Meta
+    if (meta && window.fbq && T.metaPixelId) window.fbq('track', meta, params, eventId ? { eventID: eventId } : undefined);
     if (T.debug) console.info('[track]', ga, meta, params, eventId || '');
     window.__rbEvents = window.__rbEvents || []; window.__rbEvents.push({ ga: ga, meta: meta, params: params, id: eventId });
   }
@@ -93,7 +104,12 @@
       var u = waUrl(waMsg(a.getAttribute('data-wa-msg')));
       if (!u) { a.hidden = true; return; }
       a.href = u; a.target = '_blank'; a.rel = 'noopener noreferrer';
+      if (a.dataset.waBound) return; // evita listener duplicado se bindWa rodar de novo
+      a.dataset.waBound = '1';
       a.addEventListener('click', function () {
+        // clique duplo/repetido no mesmo botão em menos de 2 s conta como um único Contact
+        var now = Date.now(); if (now - (+a.dataset.waLast || 0) < 2000) return;
+        a.dataset.waLast = now;
         var origin = a.getAttribute('data-wa-origin') || '';
         // Contact no clique; Lead só é disparado após envio confirmado do formulário
         track('click_whatsapp', 'Contact', { cta_origin: origin });
@@ -304,7 +320,7 @@
       pl.innerHTML = ''; pl.appendChild(v);
       var name = pl.getAttribute('data-name'), marks = {}, started = false;
       v.addEventListener('play', function () {
-        if (!started) { started = true; track('video_play', 'ViewContent', { video_title: name, content_name: name }); }
+        if (!started) { started = true; track('video_play', null, { video_title: name }); }
       });
       v.addEventListener('timeupdate', function () {
         if (!v.duration) return;
@@ -384,12 +400,25 @@
     });
   });
 
-  /* ---------------- ViewContent: oferta vista ---------------- */
+  /* ---------------- ViewContent e oferta vista ---------------- */
   if ('IntersectionObserver' in window) {
+    // ViewContent (Meta): uma vez por visualização, quando a seção principal do empreendimento
+    // (#empreendimento: complexo, condomínios e disponibilidade) fica visível
+    var main = $('#empreendimento'), vcSent = false;
+    if (main) new IntersectionObserver(function (es, ob) {
+      es.forEach(function (e) {
+        if (e.isIntersecting && !vcSent) {
+          vcSent = true; ob.disconnect();
+          track('view_content', 'ViewContent', { content_name: 'Royal Botanic Jardins', content_category: 'lotes' });
+        }
+      });
+    }, { threshold: .25 }).observe(main);
+
+    // view_offer: só dataLayer/GA4 (a Meta recebe um único ViewContent, acima)
     var offer = $('#condicoes'), seen = false;
     if (offer) new IntersectionObserver(function (es, ob) {
       es.forEach(function (e) {
-        if (e.isIntersecting && !seen) { seen = true; ob.disconnect(); track('view_offer', 'ViewContent', { content_name: 'condicoes_aquisicao' }); }
+        if (e.isIntersecting && !seen) { seen = true; ob.disconnect(); track('view_offer', null, { content_name: 'condicoes_aquisicao' }); }
       });
     }, { threshold: .35 }).observe(offer);
 
