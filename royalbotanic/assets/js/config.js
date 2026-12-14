@@ -56,9 +56,9 @@ window.RB_CONFIG = {
    */
   whatsapp: {
     number: '556192360061',
-    defaultMessage: 'Olá, Jô! Conheci o Royal Botanic pela landing page e gostaria de conhecer os lotes disponíveis.',
+    defaultMessage: 'Olá gostaria de saber mais informações sobre o Royal Botanic Jardins.',
     messages: {
-      lotes: 'Olá, Jô! Conheci o Royal Botanic pela landing page e gostaria de conhecer os lotes disponíveis.',
+      lotes: 'Olá gostaria de saber mais informações sobre o Royal Botanic Jardins.',
       condicoes: 'Olá, Jô! Gostaria de saber mais sobre as condições de financiamento dos lotes.',
       visita: 'Olá, Jô! Gostaria de conhecer melhor o empreendimento e agendar uma visita.',
       regularizacao: 'Olá, Jô! Gostaria de receber mais informações sobre o empreendimento Royal Botanic.'
