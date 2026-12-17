@@ -27,6 +27,13 @@ window.RB_CONFIG = {
     // O token fica só no servidor (Railway, serviço painel-atendflux). Vazio = sem CAPI.
     capiEndpoint: 'https://painel.atendfluxia.com.br/meta-capi/evento',
     capiHashedPhone: false, // true = no Lead, envia o telefone em SHA-256 (exige consentimento/política de privacidade)
+    // MENSAGEM REAL (D-188, 17/12): cada clique no WhatsApp leva um código curto no fim da mensagem ("Ref.: RB-7K2PX")
+    // e é registrado neste endpoint. Quando a mensagem com o código CHEGA ao WhatsApp conectado ao AtendFlux, o
+    // servidor envia o evento Lead à Meta (só servidor). O clique segue sendo o Contact (conversão do clique).
+    // Vazio = sem código e sem registro. lpChave/prefixo têm de ser os da linha em lp_paginas.
+    cliqueEndpoint: 'https://painel.atendfluxia.com.br/api/lp/clique',
+    lpChave: 'royalbotanic',
+    codigoPrefixo: 'RB',
     debug: false        // true = imprime cada evento no console
   },
 

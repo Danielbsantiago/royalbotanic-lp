@@ -7,7 +7,8 @@
   // O Meta Pixel só fica ativo se o pacote foi gerado com --pixel (tracking.pixelInTest);
   // mesmo assim, o evento Lead nunca é enviado à Meta em modo de teste (envio simulado).
   var TEST = L.mode === 'test';
-  if (TEST) T = { debug: true, metaPixelId: T.pixelInTest ? T.metaPixelId : '', pixelDomains: T.pixelDomains, capiEndpoint: T.pixelInTest ? T.capiEndpoint : '' };
+  if (TEST) T = { debug: true, metaPixelId: T.pixelInTest ? T.metaPixelId : '', pixelDomains: T.pixelDomains, capiEndpoint: T.pixelInTest ? T.capiEndpoint : '',
+    cliqueEndpoint: T.pixelInTest ? T.cliqueEndpoint : '', lpChave: T.lpChave, codigoPrefixo: T.codigoPrefixo };
   // Pixel restrito aos domínios de publicação: testes em localhost não enviam eventos à Meta
   var host = location.hostname;
   if (T.metaPixelId && T.pixelDomains && T.pixelDomains.length && !T.pixelDomains.some(function (d) { return host === d || host.slice(-d.length - 1) === '.' + d; })) {
@@ -113,6 +114,7 @@
     }
     if (T.debug) console.info('[track]', ga, meta, params, eventId || '');
     window.__rbEvents = window.__rbEvents || []; window.__rbEvents.push({ ga: ga, meta: meta, params: params, id: eventId });
+    return eventId || '';
   }
   window.rbTrack = track;
 
@@ -144,6 +146,34 @@
     return 'https://wa.me/' + W.number.replace(/\D/g, '') + '?text=' + encodeURIComponent(msg || W.defaultMessage || '');
   }
   function waMsg(key) { return (key && W.messages && W.messages[key]) || W.defaultMessage || ''; }
+
+  /* ---------------- código do clique (D-188: Lead = mensagem que CHEGOU) ----------------
+   * Cada clique ganha um código curto no fim da mensagem e é registrado no servidor com o event_id do Contact, fbp/fbc
+   * e UTMs. Se a mensagem com o código chega ao WhatsApp conectado ao AtendFlux, o servidor envia o Lead à Meta.
+   * Só com o rastreamento ativo neste domínio (sem Pixel aqui = sem código, mensagem igual à de antes). */
+  var ALFABETO = '23456789ABCDEFGHJKMNPQRSTUVWXYZ'; // sem 0/1/I/L/O: a pessoa pode redigitar
+  function novoCodigo() {
+    var s = '', r = new Uint8Array(5);
+    if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(r); else for (var i = 0; i < 5; i++) r[i] = Math.floor(Math.random() * 256);
+    for (var j = 0; j < 5; j++) s += ALFABETO.charAt(r[j] % ALFABETO.length);
+    return s;
+  }
+  function codigoAtivo() { return !!(T.cliqueEndpoint && T.lpChave && T.codigoPrefixo && T.metaPixelId); }
+  function comCodigo(msg, codigo) { return codigo ? msg + '\n\nRef.: ' + T.codigoPrefixo + '-' + codigo : msg; }
+  function registrarClique(codigo, eventId, origin) {
+    if (!window.fetch) return;
+    var utm = {};
+    ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'utm_id', 'fbclid', 'gclid'].forEach(function (k) {
+      if (attribution.last[k]) utm[k] = String(attribution.last[k]).slice(0, 200);
+    });
+    var b = { pagina: T.lpChave, codigo: codigo, event_id: eventId || '', cta_origin: (origin || '').toLowerCase().replace(/[^a-z0-9_]/g, '_').slice(0, 40),
+      event_source_url: location.href.split('#')[0].slice(0, 1000), fbp: cookie('_fbp'), fbc: fbcValue(), utm: utm };
+    try {
+      // text/plain + no-cors: sem preflight; a página não lê a resposta nem espera por ela
+      fetch(T.cliqueEndpoint, { method: 'POST', mode: 'no-cors', credentials: 'omit', keepalive: true,
+        headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: JSON.stringify(b) }).catch(function () {});
+    } catch (e) { /* o WhatsApp abre do mesmo jeito */ }
+  }
   function bindWa(root) {
     $$('.js-whatsapp', root).forEach(function (a) {
       var u = waUrl(waMsg(a.getAttribute('data-wa-msg')));
@@ -152,12 +182,18 @@
       if (a.dataset.waBound) return; // evita listener duplicado se bindWa rodar de novo
       a.dataset.waBound = '1';
       a.addEventListener('click', function () {
-        // clique duplo/repetido no mesmo botão em menos de 2 s conta como um único Contact
+        // clique duplo/repetido no mesmo botão em menos de 2 s conta como um único Contact (e mantém o mesmo código)
         var now = Date.now(); if (now - (+a.dataset.waLast || 0) < 2000) return;
         a.dataset.waLast = now;
         var origin = a.getAttribute('data-wa-origin') || '';
-        // Contact no clique; Lead só é disparado após envio confirmado do formulário
-        track('click_whatsapp', 'Contact', { cta_origin: origin });
+        // código novo a cada clique, gravado no href ANTES da navegação (o clique ainda não abriu o WhatsApp aqui)
+        var codigo = codigoAtivo() ? novoCodigo() : '';
+        var base = a.dataset.waText || waMsg(a.getAttribute('data-wa-msg'));
+        if (codigo) a.href = waUrl(comCodigo(base, codigo));
+        // Contact no clique = conversão do CLIQUE (decisão de 17/12). Lead NUNCA sai do navegador por causa do
+        // WhatsApp: é o servidor que o envia quando a mensagem com o código chega.
+        var contactId = track('click_whatsapp', 'Contact', { cta_origin: origin });
+        if (codigo) registrarClique(codigo, contactId, origin);
         if (a.getAttribute('data-financing') === 'sim') track('financing_interest', null, { cta_origin: origin, stage: 'click' });
       });
     });
@@ -329,7 +365,7 @@
     q.replaceWith(wrap);
     bindWa(wrap);
     var a = $('.js-whatsapp', wrap);
-    if (a && leadState) a.href = waUrl(leadWaMessage(leadState));
+    if (a && leadState) { a.dataset.waText = leadWaMessage(leadState); a.href = waUrl(a.dataset.waText); }
   }
 
   /* ---------------- modal do formulário ----------------
