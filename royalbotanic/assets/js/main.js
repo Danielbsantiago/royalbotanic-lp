@@ -100,6 +100,7 @@
   }
 
   /** ga: evento GA4 | meta: evento padrão Meta | params: dados | eventId: deduplicação Pixel x CAPI */
+  var STD_EVENTS = ['PageView', 'ViewContent', 'Lead', 'Contact', 'CompleteRegistration'];
   function track(ga, meta, params, eventId, extra) {
     params = params || {};
     if (ga) {
@@ -109,8 +110,10 @@
     if (meta === 'Lead' && TEST) meta = null; // nunca enviar Lead fictício à Meta
     if (meta && window.fbq && T.metaPixelId) {
       eventId = eventId || uid();
-      window.fbq('track', meta, params, { eventID: eventId });
-      capi(meta, params, eventId, extra);
+      // eventos padrão da Meta x personalizados (WhatsAppClick é interação, nunca conversão)
+      window.fbq(STD_EVENTS.indexOf(meta) >= 0 ? 'track' : 'trackCustom', meta, params, { eventID: eventId });
+      // o Lead do formulário já é enviado pelo SERVIDOR que o gravou (mesmo event_id): o navegador não repete pela CAPI
+      if (!(extra && extra.serverSent)) capi(meta, params, eventId, extra);
     }
     if (T.debug) console.info('[track]', ga, meta, params, eventId || '');
     window.__rbEvents = window.__rbEvents || []; window.__rbEvents.push({ ga: ga, meta: meta, params: params, id: eventId });
@@ -134,12 +137,17 @@
   $$('.js-privacy').forEach(function (a) {
     if (G.privacyPolicyUrl) { a.href = G.privacyPolicyUrl; a.target = '_blank'; a.rel = 'noopener'; }
   });
+  // LGPD: sem política de privacidade publicada o formulário não aparece (nem o link do rodapé).
+  // O WhatsApp continua funcionando normalmente.
+  var FORM_ON = !!G.privacyPolicyUrl && L.mode !== 'off';
+  $$('.js-form-entry, .js-privacy-wrap').forEach(function (el) { el.hidden = !FORM_ON; });
+  if (!FORM_ON && (T.debug || TEST)) console.info('[formulário] escondido: legal.privacyPolicyUrl vazio');
   if (LOC.address) $$('.js-address').forEach(function (el) { el.textContent = LOC.address; });
   $$('.js-stand').forEach(function (a) {
     if (LOC.standUrl) a.href = LOC.standUrl; else a.hidden = true;
   });
 
-  /* ---------------- WhatsApp (Jô Corretora) ---------------- */
+  /* ---------------- WhatsApp (destino em config.js > ROYALBOTANIC_TEST_WHATSAPP_NUMBER) ---------------- */
   // número único em config.js > whatsapp.number; mensagem por contexto em data-wa-msg
   function waUrl(msg) {
     if (!W.number) return null;
@@ -159,7 +167,8 @@
     return s;
   }
   function codigoAtivo() { return !!(T.cliqueEndpoint && T.lpChave && T.codigoPrefixo && T.metaPixelId); }
-  function comCodigo(msg, codigo) { return codigo ? msg + '\n\nRef.: ' + T.codigoPrefixo + '-' + codigo : msg; }
+  // código visível ao visitante, curto, no fim da mensagem (o servidor o reconhece em qualquer posição do texto)
+  function comCodigo(msg, codigo) { return codigo ? msg + '\n\n' + (W.codeLabel || 'Código de atendimento:') + ' ' + T.codigoPrefixo + '-' + codigo + '.' : msg; }
   function registrarClique(codigo, eventId, origin) {
     if (!window.fetch) return;
     var utm = {};
@@ -190,10 +199,10 @@
         var codigo = codigoAtivo() ? novoCodigo() : '';
         var base = a.dataset.waText || waMsg(a.getAttribute('data-wa-msg'));
         if (codigo) a.href = waUrl(comCodigo(base, codigo));
-        // Contact no clique = conversão do CLIQUE (decisão de 17/12). Lead NUNCA sai do navegador por causa do
-        // WhatsApp: é o servidor que o envia quando a mensagem com o código chega.
-        var contactId = track('click_whatsapp', 'Contact', { cta_origin: origin });
-        if (codigo) registrarClique(codigo, contactId, origin);
+        // 18/12: o clique é só INTERAÇÃO (WhatsAppClick, evento personalizado). Não há mais Contact nem Lead no clique:
+        // o Lead do caminho WhatsApp sai do SERVIDOR, quando a mensagem com o código chega ao webhook.
+        var clickId = track('click_whatsapp', 'WhatsAppClick', { cta_origin: origin });
+        if (codigo) registrarClique(codigo, clickId, origin);
         if (a.getAttribute('data-financing') === 'sim') track('financing_interest', null, { cta_origin: origin, stage: 'click' });
       });
     });
@@ -244,8 +253,34 @@
     return Object.assign(p, extra);
   }
 
+  function utmObj() {
+    var utm = {};
+    ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'utm_id', 'fbclid', 'gclid'].forEach(function (k) {
+      if (attribution.last[k]) utm[k] = String(attribution.last[k]).slice(0, 200);
+    });
+    return utm;
+  }
+  /* Resolve com { via: 'server', lead_id, lead_novo, event_id } SÓ quando o destino confirmou que gravou. */
   function send(payload) {
     var mode = L.mode;
+    if (mode === 'atendflux' && L.leadEndpoint) {
+      var b = payload.step === 'qualification'
+        ? { pagina: T.lpChave, step: 'qualification', lead_id: payload.lead_id, finalidade: payload.finalidade || '',
+            prazo: payload.prazo || '', interesse_financiamento: payload.interesse_financiamento || '' }
+        : { pagina: T.lpChave, step: 'lead', name: payload.name, phone: payload.phone_e164, consent: payload.consent === true,
+            consent_version: L.consentVersion, cta_origin: (payload.cta_origin || '').toLowerCase().replace(/[^a-z0-9_]/g, '_').slice(0, 40),
+            event_source_url: location.href.split('#')[0].slice(0, 1000), fbp: cookie('_fbp'), fbc: fbcValue(), utm: utmObj(),
+            site: payload.site || '' };
+      // text/plain: requisição simples (sem preflight); o servidor devolve CORS só para a origem cadastrada da LP
+      return fetch(L.leadEndpoint, { method: 'POST', mode: 'cors', credentials: 'omit',
+        headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: JSON.stringify(b) })
+        .then(function (r) {
+          return r.json().catch(function () { return {}; }).then(function (j) {
+            if (!r.ok || !j.ok) { var e = new Error('HTTP ' + r.status + ' ' + (j.motivo || '')); e.motivo = j.motivo; throw e; }
+            return { via: 'server', lead_id: j.lead_id || payload.lead_id, lead_novo: j.lead_novo !== false, event_id: j.event_id || '' };
+          });
+        });
+    }
     if (mode === 'webhook' && L.webhookUrl) {
       // 'json': application/json (exige que o destino responda ao preflight CORS).
       // 'form': x-www-form-urlencoded, requisição "simples" sem preflight (Zapier, Apps Script).
@@ -253,7 +288,7 @@
       var body = asForm ? new URLSearchParams(payload).toString() : JSON.stringify(payload);
       var type = asForm ? 'application/x-www-form-urlencoded;charset=UTF-8' : 'application/json';
       return fetch(L.webhookUrl, { method: 'POST', headers: { 'Content-Type': type }, body: body, keepalive: true })
-        .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return 'server'; });
+        .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return { via: 'server', lead_id: payload.lead_id, lead_novo: true, event_id: payload.lead_id }; });
     }
     if (mode === 'rdstation' && L.rdstationPublicToken) {
       var rd = {
@@ -270,20 +305,20 @@
       };
       return fetch('https://api.rd.services/platform/conversions?api_key=' + encodeURIComponent(L.rdstationPublicToken), {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(rd)
-      }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return 'server'; });
+      }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return { via: 'server', lead_id: payload.lead_id, lead_novo: true, event_id: payload.lead_id }; });
     }
-    if (mode === 'whatsapp') return Promise.resolve('whatsapp');
+    if (mode === 'whatsapp') return Promise.resolve({ via: 'whatsapp' });
     if (mode === 'test') {
       // simula a resposta 2xx do destino; nada é enviado a servidor, CRM ou plataformas de anúncio
       console.info('[lead em modo de teste — não enviado]', payload);
-      return new Promise(function (ok) { setTimeout(function () { ok('server'); }, 450); });
+      return new Promise(function (ok) { setTimeout(function () { ok({ via: 'server', lead_id: payload.lead_id, lead_novo: true, event_id: payload.lead_id }); }, 450); });
     }
     return Promise.reject(new Error('Destino de leads não configurado (config.js > leads).'));
   }
 
   function leadWaMessage(p) {
-    var parts = ['Olá, Jô! Meu nome é ' + p.name + '. Conheci o Royal Botanic pela landing page e gostaria de conhecer os lotes disponíveis.'];
-    if (p.interesse_financiamento === 'sim') parts.push('Também gostaria de saber mais sobre as condições de financiamento dos lotes.');
+    var parts = ['Olá! Meu nome é ' + p.name + '. Deixei meu contato na página do Royal Botanic Jardins e gostaria de receber informações sobre os lotes disponíveis e as condições.'];
+    if (p.interesse_financiamento === 'sim') parts.push('Também gostaria de conhecer as condições de pagamento e financiamento.');
     return parts.join(' ');
   }
 
@@ -297,6 +332,9 @@
     form.name.removeAttribute('aria-invalid'); form.phone.removeAttribute('aria-invalid');
     if (name.length < 2) { form.name.setAttribute('aria-invalid', 'true'); msg.textContent = 'Informe seu nome.'; form.name.focus(); return; }
     if (!validPhone(phone)) { form.phone.setAttribute('aria-invalid', 'true'); msg.textContent = 'Informe um WhatsApp válido com DDD.'; form.phone.focus(); return; }
+    var chk = form.consent, chkBox = chk && chk.closest('.check');
+    if (chkBox) chkBox.classList.remove('is-invalid');
+    if (chk && !chk.checked) { if (chkBox) chkBox.classList.add('is-invalid'); msg.textContent = 'Para receber o contato, marque a autorização.'; chk.focus(); return; }
     if (form.dataset.busy) return;
     form.dataset.busy = '1'; btn.disabled = true; var label = btn.textContent; btn.textContent = 'Enviando…';
 
@@ -304,27 +342,29 @@
     var d = digits(phone);
     var p = basePayload({
       step: 'lead', lead_id: uid(), name: name, phone: maskPhone(d), phone_e164: '+55' + d,
-      cta_origin: origin, interesse_financiamento: form.dataset.financing || ''
+      cta_origin: origin, interesse_financiamento: form.dataset.financing || '',
+      consent: !!(form.consent && form.consent.checked), site: form.site ? form.site.value : ''
     });
 
-    send(p).then(function (via) {
+    send(p).then(function (res) {
+      if (res.lead_id) p.lead_id = res.lead_id; // o lead_id oficial é o do servidor
       leadState = p;
       sset('rb_lead', { lead_id: p.lead_id, at: p.submitted_at });
-      if (via === 'server') {
-        hashPhone(d).then(function (ph) {
-          track('generate_lead', 'Lead', { cta_origin: origin, lead_source: 'lp_royal_botanic' }, p.lead_id, ph ? { ph: ph } : null);
-        });
-      } else {
-        track('click_whatsapp', 'Contact', { cta_origin: origin + '_form' });
+      if (res.via === 'server' && res.lead_novo && res.event_id) {
+        // Lead SÓ depois de o servidor confirmar que GRAVOU; mesmo event_id do Lead que o servidor envia à Meta
+        track('generate_lead', 'Lead', { cta_origin: origin, lead_source: 'form' }, res.event_id, L.mode === 'atendflux' ? { serverSent: true } : null);
+      } else if (res.via === 'server') {
+        track('lead_repetido', null, { cta_origin: origin }); // já era lead desta LP: nada de novo para a Meta
       }
       if (p.interesse_financiamento === 'sim') track('financing_interest', null, { cta_origin: origin, stage: 'lead' });
-      if (via === 'whatsapp' || L.redirectToWhatsappAfterLead) {
+      if (res.via === 'whatsapp' || L.redirectToWhatsappAfterLead) {
         var u = waUrl(leadWaMessage(p)); if (u) window.open(u, '_blank', 'noopener,noreferrer');
       }
       showQualify(form);
     }).catch(function (err) {
       console.error('[lead]', err);
-      msg.innerHTML = 'Não foi possível enviar agora. Tente novamente' + (waUrl() ? ' ou <a href="' + waUrl(leadWaMessage(p)) + '" target="_blank" rel="noopener noreferrer">fale com Jô pelo WhatsApp</a>.' : '.');
+      var dica = err && err.motivo === 'telefone' ? 'Confira o número de WhatsApp informado.' : err && err.motivo === 'nome' ? 'Confira o nome informado.' : 'Não foi possível enviar agora. Tente novamente';
+      msg.innerHTML = dica + (waUrl() && !(err && (err.motivo === 'telefone' || err.motivo === 'nome')) ? ' ou <a href="' + waUrl(leadWaMessage(p)) + '" target="_blank" rel="noopener noreferrer">fale com nossa equipe pelo WhatsApp</a>.' : '');
       btn.disabled = false; btn.textContent = label; delete form.dataset.busy;
     });
   }
@@ -369,14 +409,15 @@
   }
 
   /* ---------------- modal do formulário ----------------
-   * Os CTAs comerciais agora abrem o WhatsApp de Jô. O formulário continua pronto:
-   * qualquer botão com a classe js-open-form e data-origin volta a abri-lo. */
+   * Aberto pelos links secundários "Prefere receber um contato?" (classe js-open-form + data-origin).
+   * Os CTAs principais continuam abrindo o WhatsApp. */
   var modal = $('#modal');
   function openForm(origin, financing) {
+    if (!FORM_ON) return;
     var f = $('.lead-form', modal);
     if (f) { f.dataset.ctaOrigin = origin; if (financing) f.dataset.financing = financing; else delete f.dataset.financing; }
     if (typeof modal.showModal === 'function') modal.showModal(); else modal.setAttribute('open', '');
-    track('form_open', null, { cta_origin: origin });
+    track('form_open', 'FormOpen', { cta_origin: origin });
     if (financing === 'sim') track('financing_interest', null, { cta_origin: origin, stage: 'click' });
     setTimeout(function () { var i = $('input[name="name"]', modal); if (i && !f.hidden) i.focus(); }, 60);
   }
@@ -509,7 +550,7 @@
     var rv = new IntersectionObserver(function (es) {
       es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); rv.unobserve(e.target); } });
     }, { rootMargin: '0px 0px -8% 0px' });
-    $$('.sec__head, .offer, .fin, .reg > *, .masterplan, .numbers, .avail, .duo, .scene__in, .club__head, .gal, .player, .loc > *, .faq').forEach(function (el) { el.classList.add('rv'); rv.observe(el); });
+    $$('.sec__head, .offer, .fin, .lote, .form-inline, .reg > *, .masterplan, .numbers, .avail, .duo, .scene__in, .club__head, .gal, .player, .loc > *, .faq').forEach(function (el) { el.classList.add('rv'); rv.observe(el); });
 
     // barra fixa: aparece depois do hero e some sobre o CTA final / rodapé
     var sticky = $('.sticky'), hero = $('.hero'), fin = $('.final'), past = false, nearEnd = false;
