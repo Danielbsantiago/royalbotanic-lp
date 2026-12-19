@@ -113,12 +113,11 @@ window.RB_CONFIG = {
    * creci: identificação profissional exibida no rodapé. Mantida a da coordenação de vendas (pessoa jurídica),
    * que já constava da página. PENDENTE (bloqueia publicação): confirmar quem é o responsável pela divulgação
    * durante a fase de testes e o CRECI correto (pessoa física ou jurídica). Não inventar.
-   * privacyPolicyUrl: PENDENTE. Sem ela o formulário fica escondido. Precisa nomear o controlador dos dados,
-   * finalidade, compartilhamento, retenção e canal do titular.
+   * privacyPolicyUrl: lp/privacidade.html (AtendfluxIA como responsável, 19/12). Vazio = formulário escondido.
    */
   legal: {
     documentsValidated: false,
-    privacyPolicyUrl: '',
+    privacyPolicyUrl: 'privacidade.html', // política publicada em 19/12 (royalbotanic/privacidade.html); vazio esconde o formulário
     creci: 'CIA Multiplataforma Imobiliária | CRECI 33156'
   },
 
