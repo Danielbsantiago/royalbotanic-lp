@@ -103,6 +103,7 @@
   var STD_EVENTS = ['PageView', 'ViewContent', 'Lead', 'Contact', 'CompleteRegistration'];
   function track(ga, meta, params, eventId, extra) {
     params = params || {};
+    if (meta && !eventId) eventId = uid(); // antes do dataLayer: o GTM usa o event_id como ID da transação
     if (ga) {
       window.dataLayer.push(Object.assign({ event: ga }, params, eventId ? { event_id: eventId } : {}));
       if (T.ga4Id && window.gtag) window.gtag('event', ga, params);
