@@ -22,7 +22,11 @@ window.RB_CONFIG = {
    * (NÃO aplicados automaticamente — confirmar com o gestor de tráfego se esta LP
    * deve usar as mesmas contas):
    *   GTM-KSKGZFXX | GA4 G-V8M8NL7HQT | Meta Pixel 1498845510831793 | Google Ads AW-16769577926
-   * Se usar GTM, deixe ga4Id/metaPixelId vazios e configure as tags no GTM ouvindo o dataLayer.
+   * GTM desta LP (24/12/2026): GTM-WWTGNT2F, SÓ para o Google Ads (conta de conversão AW-18655056559). O main.js já o
+   * carrega por gtmId: não colar o código do Google no HTML. Conversão principal: generate_lead (event_id = ID da
+   * transação). click_whatsapp é secundária (intenção).
+   * NÃO apagar metaPixelId por causa do GTM: ele também liga a CAPI e o código RB-XXXXX (Lead por mensagem). O Pixel e o
+   * Clarity ficam fora do GTM; não criar tags deles lá.
    *
    * Meta Pixel desta LP (10/12/2026): conjunto de dados 1022701763691559, Business Manager InvestLand,
    * conta de anúncios 203596349714961.
@@ -35,11 +39,11 @@ window.RB_CONFIG = {
    *   QualifiedLead  só servidor: visita marcada ou marcação manual de quem veio da LP.
    */
   tracking: {
-    gtmId: '',          // ex.: 'GTM-XXXXXXX'
+    gtmId: 'GTM-WWTGNT2F', // só Google Ads; vazio desliga
     ga4Id: '',          // ex.: 'G-XXXXXXXXXX'
     metaPixelId: '1022701763691559',
     pixelInTest: false, // true = mantém só o Meta Pixel no pacote de aprovação (build_deploy.py --pixel)
-    pixelDomains: ['atendfluxia.com.br'], // o Pixel só carrega nesses domínios (localhost/testes locais ficam fora)
+    pixelDomains: ['atendfluxia.com.br'], // Pixel, GTM e GA4 só carregam nesses domínios (localhost/testes locais ficam fora)
     // API de Conversões: PageView, ViewContent e WhatsAppClick também vão ao servidor, com o MESMO event_id.
     // O Lead do formulário é enviado pelo backend (/api/lp/lead), não por esta rota. Vazio = sem CAPI.
     capiEndpoint: 'https://painel.atendfluxia.com.br/meta-capi/evento',

@@ -9,11 +9,11 @@
   var TEST = L.mode === 'test';
   if (TEST) T = { debug: true, metaPixelId: T.pixelInTest ? T.metaPixelId : '', pixelDomains: T.pixelDomains, capiEndpoint: T.pixelInTest ? T.capiEndpoint : '',
     cliqueEndpoint: T.pixelInTest ? T.cliqueEndpoint : '', lpChave: T.lpChave, codigoPrefixo: T.codigoPrefixo };
-  // Pixel restrito aos domínios de publicação: testes em localhost não enviam eventos à Meta
+  // Pixel, GTM e GA4 restritos aos domínios de publicação: testes em localhost não enviam eventos à Meta nem ao Google
   var host = location.hostname;
-  if (T.metaPixelId && T.pixelDomains && T.pixelDomains.length && !T.pixelDomains.some(function (d) { return host === d || host.slice(-d.length - 1) === '.' + d; })) {
-    if (T.debug || window.__fbqCalls) console.info('[pixel] desativado neste domínio:', host);
-    T = Object.assign({}, T, { metaPixelId: '' });
+  if ((T.metaPixelId || T.gtmId || T.ga4Id) && T.pixelDomains && T.pixelDomains.length && !T.pixelDomains.some(function (d) { return host === d || host.slice(-d.length - 1) === '.' + d; })) {
+    if (T.debug || window.__fbqCalls) console.info('[rastreamento] desativado neste domínio:', host);
+    T = Object.assign({}, T, { metaPixelId: '', gtmId: '', ga4Id: '' });
   }
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
