@@ -173,7 +173,7 @@
   function registrarClique(codigo, eventId, origin) {
     if (!window.fetch) return;
     var utm = {};
-    ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'utm_id', 'fbclid', 'gclid'].forEach(function (k) {
+    ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'utm_id', 'fbclid', 'gclid', 'gbraid', 'wbraid'].forEach(function (k) {
       if (attribution.last[k]) utm[k] = String(attribution.last[k]).slice(0, 200);
     });
     var b = { pagina: T.lpChave, codigo: codigo, event_id: eventId || '', cta_origin: (origin || '').toLowerCase().replace(/[^a-z0-9_]/g, '_').slice(0, 40),
@@ -256,7 +256,7 @@
 
   function utmObj() {
     var utm = {};
-    ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'utm_id', 'fbclid', 'gclid'].forEach(function (k) {
+    ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'utm_id', 'fbclid', 'gclid', 'gbraid', 'wbraid'].forEach(function (k) {
       if (attribution.last[k]) utm[k] = String(attribution.last[k]).slice(0, 200);
     });
     return utm;
